@@ -8,6 +8,9 @@ import HomeDashboard from "./pages/HomeDashboard";
 import Navigation from "./components/Navigation";
 import { AuthProvider } from "../context/AuthContext";
 import PrivateRoute from "./components/PrivateRoute";
+import Monitor from "./pages/Monitor"; 
+import Organizations from "./pages/Organizations"; 
+
 function App() {
   return (
     <AuthProvider>
@@ -23,6 +26,11 @@ function App() {
           <Route path="/dashboard" element={<PrivateRoute />}>
             <Route path="/dashboard" element={<HomeDashboard />} />
           </Route>
+
+          <Route path="/monitor" element={<Monitor />} />
+          <Route path="/orgs" element={<Organizations />} />
+          <Route path="/monitor" element={<Monitor />} />
+
         </Routes>
       </div>
     </AuthProvider>
