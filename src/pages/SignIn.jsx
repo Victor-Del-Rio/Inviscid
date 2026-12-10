@@ -7,7 +7,7 @@ import {
 } from "../firebase/FirebaseFunctions";
 
 function SignIn() {
-  const { user } = useContext(AuthContext);
+  const { currentUser } = useContext(AuthContext);
   const [error, setError] = useState("");
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -24,6 +24,7 @@ function SignIn() {
 
   const passwordReset = async (event) => {
     event.preventDefault();
+    setError("");
     let email = document.getElementById("email").value.trim();
     if (email) {
       try {
@@ -40,7 +41,7 @@ function SignIn() {
       );
     }
   };
-  if (user) {
+  if (currentUser) {
     return <Navigate to="/dashboard" />;
   }
   return (
@@ -60,6 +61,7 @@ function SignIn() {
             required
           />
         </label>
+        <br />
         <label>
           Password
           <input
@@ -69,7 +71,7 @@ function SignIn() {
             required
           />
         </label>
-
+        <br />
         <button className="button" type="submit">
           Sign In
         </button>

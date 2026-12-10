@@ -46,12 +46,12 @@ function SignUp() {
             required
           />
         </label>
-
+        <br />
         <label>
           Email
           <input name="email" type="email" placeholder="Email" required />
         </label>
-
+        <br />
         <label>
           Password
           <input
@@ -62,7 +62,7 @@ function SignUp() {
             required
           />
         </label>
-
+        <br />
         <label>
           Confirm Password
           <input
@@ -73,6 +73,7 @@ function SignUp() {
             required
           />
         </label>
+        <br />
         <button
           className="button"
           id="submitButton"
