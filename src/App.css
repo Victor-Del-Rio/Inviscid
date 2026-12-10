@@ -11,3 +11,84 @@
   font-weight: 700;
   letter-spacing: 0.08em;
 }
+
+.app-nav {
+  background-color: #111f3d;
+  padding: 20px 40px;
+}
+
+.navigation {
+  ul {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    gap: 30px;
+    list-style: none;
+  }
+  a {
+    color: #67e8f9;
+    text-decoration: none;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid gray;
+    font-weight: bold;
+  }
+  /* a.active {
+    color: #67e8f9;
+    text-decoration: none;
+  } */
+  a:hover {
+    background-color: #4ec9da;
+    text-decoration: none;
+  }
+  li {
+    border-radius: 6px;
+  }
+  .nav-signin {
+    background-color: #67e8f9;
+    color: rgb(44, 43, 43);
+  }
+  .nav-signup {
+    background-color: #67e8f9;
+    color: rgb(44, 43, 43);
+  }
+  .home:hover {
+    background-color: #0b1220;
+  }
+}
+
+.auth-form {
+  display: flex;
+  gap: 20px;
+  flex-direction: column;
+  border-radius: 8px;
+  border: 1px solid gray;
+  width: 300px;
+  margin: 0 auto 0;
+  padding: 20px;
+
+  button {
+    width: 80px;
+    margin: 0 0 0 75px;
+    align-self: flex-start;
+  }
+
+  .forgotPassword {
+    width: 150px;
+  }
+
+  label {
+    display: flex;
+    margin: 0 75px 0;
+    font-weight: bold;
+    flex-direction: column;
+  }
+  label p {
+    margin: 0 0 12px;
+    width: 150px;
+    text-align: left;
+    display: block;
+  }
+}

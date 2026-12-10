@@ -52,7 +52,7 @@ function SignIn() {
 
       <form className="auth-form" onSubmit={handleLogin}>
         <label>
-          Email
+          <p>Email</p>
           <input
             name="email"
             id="email"
@@ -61,9 +61,8 @@ function SignIn() {
             required
           />
         </label>
-        <br />
         <label>
-          Password
+          <p>Password</p>
           <input
             name="password"
             type="password"
@@ -71,7 +70,6 @@ function SignIn() {
             required
           />
         </label>
-        <br />
         <button className="button" type="submit">
           Sign In
         </button>

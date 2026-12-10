@@ -14,7 +14,9 @@ const NavigationAuth = () => {
     <nav className="navigation">
       <ul>
         <li>
-          <NavLink to="/">Home</NavLink>
+          <NavLink to="/" className="home">
+            Home
+          </NavLink>
         </li>
         <li>
           <NavLink to="/dashboard">Dashboard</NavLink>
@@ -32,13 +34,19 @@ const NavigationNonAuth = () => {
     <nav className="navigation">
       <ul>
         <li>
-          <NavLink to="/">Home</NavLink>
+          <NavLink to="/" className="home">
+            Home
+          </NavLink>
         </li>
         <li>
-          <NavLink to="/signin">Sign In</NavLink>
+          <NavLink to="/signin" className="nav-signin">
+            Sign In
+          </NavLink>
         </li>
         <li>
-          <NavLink to="/signup">Sign Up</NavLink>
+          <NavLink to="/signup" className="nav-signin">
+            Sign Up
+          </NavLink>
         </li>
       </ul>
     </nav>
