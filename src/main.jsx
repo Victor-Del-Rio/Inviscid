@@ -7,7 +7,7 @@ import App from "./App.jsx";
 import fbconfig from "./firebase/FirebaseConfig";
 import { initializeApp } from "firebase/app";
 
-const app = initializeApp(fbconfig);
+initializeApp(fbconfig);
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
