@@ -24,5 +24,14 @@ services:
       - ./monitoring/blackbox:/etc/blackbox:ro
     restart: unless-stopped
 
+  mongodb:
+    image: mongo:8.0
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - mongodb_data:/data/db
+    restart: unless-stopped
+
 volumes:
   prometheus_data:
+  mongodb_data:

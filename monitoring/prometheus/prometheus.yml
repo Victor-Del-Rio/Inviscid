@@ -13,11 +13,10 @@ scrape_configs:
     metrics_path: /probe
     params:
       module: [http_2xx]
-    static_configs:
-      - targets: ["http://example.com"]
-        labels:
-          monitor_id: demo-example
-          region: local
+    file_sd_configs:
+      - files:
+          - /etc/prometheus/targets/websites.json
+        refresh_interval: 5s
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
