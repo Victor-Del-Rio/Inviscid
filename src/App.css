@@ -17,6 +17,26 @@
   padding: 20px 40px;
 }
 
+button {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 16px;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.cta {
+  background-color: #67e8f9;
+  font-weight: bold;
+  border: 1px solid gray;
+}
+
+.signin,
+.signup {
+  background-color: #67e8f9;
+  font-weight: bold;
+  color: rgb(44, 43, 43);
+}
+
 .navigation {
   ul {
     display: flex;
@@ -27,7 +47,34 @@
     gap: 30px;
     list-style: none;
   }
-  a {
+
+  a,
+  .signout {
+    display: flex;
+    /* align-items: center; */
+    text-decoration: none;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid gray;
+    font-weight: bold;
+  }
+
+  a:hover {
+    text-decoration: none;
+  }
+
+  li {
+    border-radius: 6px;
+  }
+
+  .nav-home,
+  .dashboard,
+  .signout {
+    background-color: #0f1a2f;
+    color: #67e8f9;
+  }
+
+  .signout {
     color: #67e8f9;
     text-decoration: none;
     padding: 8px;
@@ -35,28 +82,17 @@
     border: 1px solid gray;
     font-weight: bold;
   }
-  /* a.active {
-    color: #67e8f9;
-    text-decoration: none;
-  } */
-  a:hover {
-    background-color: #4ec9da;
-    text-decoration: none;
+
+  .signout:hover,
+  .nav-home:hover,
+  .dashboard:hover {
+    background-color: #243047;
   }
-  li {
-    border-radius: 6px;
-  }
-  .nav-signin {
-    background-color: #67e8f9;
-    color: rgb(44, 43, 43);
-  }
-  .nav-signup {
-    background-color: #67e8f9;
-    color: rgb(44, 43, 43);
-  }
-  .home:hover {
-    background-color: #0b1220;
-  }
+}
+
+button,
+input {
+  font-family: Inter, system-ui, sans-serif;
 }
 
 .auth-form {
@@ -68,27 +104,53 @@
   width: 300px;
   margin: 0 auto 0;
   padding: 20px;
+  background-color: #111f3d;
 
   button {
-    width: 80px;
-    margin: 0 0 0 75px;
-    align-self: flex-start;
+    width: 250px;
+    margin: 0 auto 0;
+    padding: 8px;
+    border-radius: 8px;
   }
 
   .forgotPassword {
-    width: 150px;
+    background-color: #111f3d;
+    border: none;
+    color: #67e8f9;
+  }
+
+  .signin,
+  .signup {
+    background-color: #67e8f9;
+    font-weight: bold;
+  }
+
+  .signin:hover,
+  .signup:hover {
+    background-color: #67e8f9;
+    font-weight: bold;
   }
 
   label {
     display: flex;
-    margin: 0 75px 0;
     font-weight: bold;
     flex-direction: column;
+    width: 250px;
+    margin: 0 auto 0;
   }
   label p {
     margin: 0 0 12px;
     width: 150px;
     text-align: left;
     display: block;
+  }
+
+  input {
+    height: 30px;
+    border: 1px solid gray;
+    border-radius: 8px;
+    background-color: #0b1220;
+    padding: 5px;
+    color: gray;
   }
 }

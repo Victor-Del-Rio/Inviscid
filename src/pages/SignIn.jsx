@@ -70,7 +70,7 @@ function SignIn() {
             required
           />
         </label>
-        <button className="button" type="submit">
+        <button className="signin" type="submit">
           Sign In
         </button>
         <button

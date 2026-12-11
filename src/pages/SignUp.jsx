@@ -71,7 +71,7 @@ function SignUp() {
           />
         </label>
         <button
-          className="button"
+          className="signup"
           id="submitButton"
           name="submitButton"
           type="submit"
