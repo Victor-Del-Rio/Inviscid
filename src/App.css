@@ -24,17 +24,19 @@ button {
   border-radius: 8px;
 }
 
+.signin,
+.signup,
 .cta {
   background-color: #67e8f9;
   font-weight: bold;
+  color: rgb(44, 43, 43);
   border: 1px solid gray;
 }
 
-.signin,
-.signup {
-  background-color: #67e8f9;
-  font-weight: bold;
-  color: rgb(44, 43, 43);
+.signin:hover,
+.signup:hover,
+.cta:hover {
+  background-color: #5cd0df;
 }
 
 .navigation {
@@ -51,7 +53,6 @@ button {
   a,
   .signout {
     display: flex;
-    /* align-items: center; */
     text-decoration: none;
     padding: 8px;
     border-radius: 6px;
@@ -117,18 +118,6 @@ input {
     background-color: #111f3d;
     border: none;
     color: #67e8f9;
-  }
-
-  .signin,
-  .signup {
-    background-color: #67e8f9;
-    font-weight: bold;
-  }
-
-  .signin:hover,
-  .signup:hover {
-    background-color: #67e8f9;
-    font-weight: bold;
   }
 
   label {
