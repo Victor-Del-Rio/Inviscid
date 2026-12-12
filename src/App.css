@@ -11,3 +11,135 @@
   font-weight: 700;
   letter-spacing: 0.08em;
 }
+
+.app-nav {
+  background-color: #111f3d;
+  padding: 20px 40px;
+}
+
+button {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 16px;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.signin,
+.signup,
+.cta {
+  background-color: #67e8f9;
+  font-weight: bold;
+  color: rgb(44, 43, 43);
+  border: 1px solid gray;
+}
+
+.signin:hover,
+.signup:hover,
+.cta:hover {
+  background-color: #5cd0df;
+}
+
+.navigation {
+  ul {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    gap: 30px;
+    list-style: none;
+  }
+
+  a,
+  .signout {
+    display: flex;
+    text-decoration: none;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid gray;
+    font-weight: bold;
+  }
+
+  a:hover {
+    text-decoration: none;
+  }
+
+  li {
+    border-radius: 6px;
+  }
+
+  .nav-home,
+  .dashboard,
+  .signout {
+    background-color: #0f1a2f;
+    color: #67e8f9;
+  }
+
+  .signout {
+    color: #67e8f9;
+    text-decoration: none;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid gray;
+    font-weight: bold;
+  }
+
+  .signout:hover,
+  .nav-home:hover,
+  .dashboard:hover {
+    background-color: #243047;
+  }
+}
+
+button,
+input {
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.auth-form {
+  display: flex;
+  gap: 20px;
+  flex-direction: column;
+  border-radius: 8px;
+  border: 1px solid gray;
+  width: 300px;
+  margin: 0 auto 0;
+  padding: 20px;
+  background-color: #111f3d;
+
+  button {
+    width: 250px;
+    margin: 0 auto 0;
+    padding: 8px;
+    border-radius: 8px;
+  }
+
+  .forgotPassword {
+    background-color: #111f3d;
+    border: none;
+    color: #67e8f9;
+  }
+
+  label {
+    display: flex;
+    font-weight: bold;
+    flex-direction: column;
+    width: 250px;
+    margin: 0 auto 0;
+  }
+  label p {
+    margin: 0 0 12px;
+    width: 150px;
+    text-align: left;
+    display: block;
+  }
+
+  input {
+    height: 30px;
+    border: 1px solid gray;
+    border-radius: 8px;
+    background-color: #0b1220;
+    padding: 5px;
+    color: gray;
+  }
+}

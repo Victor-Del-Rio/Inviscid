@@ -38,7 +38,7 @@ function SignUp() {
 
       <form onSubmit={handleSignUp} className="auth-form">
         <label>
-          Name
+          <p>Name</p>
           <input
             name="displayName"
             type="text"
@@ -46,14 +46,12 @@ function SignUp() {
             required
           />
         </label>
-
         <label>
-          Email
+          <p>Email</p>
           <input name="email" type="email" placeholder="Email" required />
         </label>
-
         <label>
-          Password
+          <p>Password</p>
           <input
             id="passwordOne"
             name="passwordOne"
@@ -62,9 +60,8 @@ function SignUp() {
             required
           />
         </label>
-
         <label>
-          Confirm Password
+          <p>Confirm Password</p>
           <input
             id="passwordTwo"
             name="passwordTwo"
@@ -74,7 +71,7 @@ function SignUp() {
           />
         </label>
         <button
-          className="button"
+          className="signup"
           id="submitButton"
           name="submitButton"
           type="submit"

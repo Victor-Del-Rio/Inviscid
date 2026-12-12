@@ -13,6 +13,10 @@ dist-ssr
 *.local
 package-lock.json
 
+# Generated monitoring targets
+/monitoring/prometheus/targets/*.json
+/monitoring/prometheus/targets/*.tmp
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

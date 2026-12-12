@@ -3,7 +3,7 @@ import { doSignOut } from "../firebase/FirebaseFunctions";
 
 const SignOutButton = () => {
   return (
-    <button className="button" onClick={doSignOut}>
+    <button className="signout" onClick={doSignOut}>
       Sign Out
     </button>
   );
