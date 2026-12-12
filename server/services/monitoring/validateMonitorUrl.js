@@ -76,7 +76,9 @@ export const validateMonitorUrl = async (input) => {
   }
 
   if (addresses.length === 0) {
-    throw new Error("Hostname has no usable DNS addresses");
+    const error = new Error("Hostname has no usable DNS addresses");
+    error.code = "TARGET_DNS_FAILURE";
+    throw error;
   }
 
   if (!addresses.every(isPublicAddress)) {

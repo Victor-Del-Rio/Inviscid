@@ -30,14 +30,53 @@ Scripts load an optional root `.env`. Service modules use the calling process's 
 | --- | --- |
 | `MONGODB_URI` | `mongodb://127.0.0.1:27018` |
 | `PROMETHEUS_URL` | `http://127.0.0.1:9090` |
+| `BLACKBOX_URL` | `http://127.0.0.1:9115` |
 
 ## Backend integration
 
 These are importable functions for the shared Express backend, not a separate API server. Imports below assume a calling file at the repository root; adjust relative paths as needed.
 
-Routes must verify monitor existence and organization access, parse request parameters into the documented types, and handle thrown errors. These services do not check MongoDB existence or paused state when reading measurements. Historical data can remain after a monitor is paused or deleted.
+For saved-monitor operations, routes must verify monitor existence and organization access, parse request parameters into the documented types, and handle thrown errors. These services do not check MongoDB existence or paused state when reading measurements. Historical data can remain after a monitor is paused or deleted.
 
 All response timestamps are UTC ISO strings. Response times are rounded total probe durations in milliseconds, not browser page-load times. Unavailable measurements are `null`, not zero.
+
+### One-time quick check
+
+```js
+import { quickCheckWebsite } from "./server/services/monitoring/quickCheck.js";
+
+const result = await quickCheckWebsite("https://example.com");
+```
+
+This validates a public HTTP(S) URL and calls Blackbox directly. It does not create a MongoDB monitor or a recurring Prometheus target. Quick checks need Blackbox, but do not require MongoDB, Prometheus, or the reconciliation loop.
+
+```json
+{
+  "url": "https://example.com/",
+  "success": true,
+  "httpStatus": 200,
+  "responseTimeMs": 41,
+  "checkedAt": "2026-12-12T00:41:26.695Z",
+  "region": "local",
+  "error": null
+}
+```
+
+`url` is normalized and has its fragment removed. `checkedAt` is when the attempt finishes. `region` currently identifies local execution.
+
+Failed checks keep the same shape with `success: false` and an error object:
+
+| Result error code | Meaning |
+| --- | --- |
+| `UNEXPECTED_HTTP_STATUS` | Target returned a status outside HTTP 2xx. HTTP status and probe duration remain available. |
+| `DNS_FAILURE` | Validation found no usable DNS addresses. HTTP status and response time are null. |
+| `PROBE_FAILED` | Probe failed without a more specific diagnosis. HTTP status and response time are null if no HTTP response was received. |
+
+Invalid/blocked URLs, DNS resolver operational errors, unreachable Blackbox, and malformed exporter responses throw errors. Do not turn every thrown error into a website-down result. The internal `probeWebsite()` helper expects an already validated URL; public routes must call `quickCheckWebsite()` instead.
+
+The planned route is `POST /api/checks/quick` with body `{ "url": "https://example.com" }`. A completed check returns HTTP 200 even when `success` is false. Routes still need to implement validation/service error mapping, request limits, rate limiting, and concurrency limits; these functions do not set HTTP status codes or provide typed HTTP errors. Probe-side destination enforcement is also required before public exposure.
+
+Blackbox's configured probe timeout is 10 seconds; the client allows 15 seconds for its response, with DNS validation adding time before the probe. Redirects are not followed.
 
 ### Regional results
 
@@ -184,11 +223,11 @@ The loop retries failures without overlapping its own scheduled attempts. When E
 
 ## Scope and limitations
 
-Implemented: local checks, MongoDB target generation, atomic file replacement, periodic reconciliation, regional results, chart history, and sample-based uptime summaries.
+Implemented: local checks, MongoDB target generation, atomic file replacement, periodic reconciliation, regional results, chart history, sample-based uptime summaries, and one-time quick checks.
 
 Enabled URLs undergo protocol, credential, port, and DNS/IP validation. Automatic probe redirects are disabled; supply the final destination URL. DNS validation does not prevent DNS rebinding. Probe-side network restrictions are still required before accepting arbitrary public users.
 
-Pending: Express routes and authorization, integration with the team's final schema, quick checks, incidents, notifications, live updates, additional geographic regions, and configurable intervals. The frontend and HTTP routes for history/summary are not implemented by these service functions.
+Pending: Express routes and authorization, integration with the team's final schema, incidents, notifications, live updates, additional geographic regions, and configurable intervals. The frontend and HTTP routes for quick checks, history, and summaries are not implemented by these service functions.
 
 ## Verification performed during development
 
@@ -203,6 +242,11 @@ Pending: Express routes and authorization, integration with the team's final sch
 - History returns timestamps and nulls for missing observations.
 - Invalid ranges, fractional inputs, excessive resolution, window size, and point counts rejected.
 - Summary returns sample-based uptime; no-data summary returns unknown and null uptime.
+
+- Quick checks return successful JSON without saving monitors.
+- Invalid/blocked quick-check URLs rejected; nonexistent hostname returns DNS_FAILURE.
+- Blackbox unavailability throws a service error; normal operation recovers.
+- Controlled responses verify HTTP 503, no HTTP response, missing/invalid/duplicate metrics, and exporter HTTP failure.
 
 ## Stop
 
