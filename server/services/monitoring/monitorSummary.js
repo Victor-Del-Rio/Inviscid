@@ -10,7 +10,6 @@ export const getMonitorSummary = async (monitorId, { window = "24h" } = {}) => {
     throw new Error("Supported uptime windows: 1h, 24h, 7d");
   }
 
-  // This initial summary supports our single local region.
   const selector =
     `probe_success{job="website",` +
     `monitor_id="${monitorId}",region="local"}[${window}]`;
