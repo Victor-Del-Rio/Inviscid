@@ -1,5 +1,3 @@
-import React from "react";
-import "./App.css";
 import { Route, Routes } from "react-router-dom";
 import Home from "./pages/Home";
 import SignIn from "./pages/SignIn";
@@ -12,7 +10,7 @@ function App() {
   return (
     <AuthProvider>
       <div className="App">
-        <header className="app-nav">
+        <header className="bg-[#111f3d] px-10 py-5">
           <Navigation />
         </header>
         <Routes>

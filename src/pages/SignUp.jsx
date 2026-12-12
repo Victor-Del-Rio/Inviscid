@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import { useContext, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { doCreateUserWithEmailAndPassword } from "../firebase/FirebaseFunctions";
 import { AuthContext } from "../context/AuthContext";
@@ -34,25 +34,40 @@ function SignUp() {
     <main>
       <h1>Sign up</h1>
 
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="bg-[#5C0F06] text-[#F78672] rounded-lg border border-[gray] p-3 mx-auto w-[300px]">
+          {error}
+        </p>
+      )}
 
-      <form onSubmit={handleSignUp} className="auth-form">
-        <label>
-          <p>Name</p>
+      <form
+        onSubmit={handleSignUp}
+        className="flex flex-col items-center mx-auto w-[300px] gap-[20px] rounded-lg border border-[gray] bg-[#111f3d] p-[20px]"
+      >
+        <label className="flex w-[250px] flex-col font-bold">
+          <span className="mb-[12px] w-[150px] text-left">Username</span>
           <input
+            className="h-[30px] rounded-lg border border-[gray] bg-[#0b1220] p-[5px] text-[gray]"
             name="displayName"
             type="text"
             placeholder="Username"
             required
           />
         </label>
-        <label>
-          <p>Email</p>
-          <input name="email" type="email" placeholder="Email" required />
-        </label>
-        <label>
-          <p>Password</p>
+        <label className="flex w-[250px] flex-col font-bold">
+          <span className="mb-[12px] w-[150px] text-left">Email</span>
           <input
+            className="h-[30px] rounded-lg border border-[gray] bg-[#0b1220] p-[5px] text-[gray]"
+            name="email"
+            type="email"
+            placeholder="Email"
+            required
+          />
+        </label>
+        <label className="flex w-[250px] flex-col font-bold">
+          <span className="mb-[12px] w-[150px] text-left">Password</span>
+          <input
+            className="h-[30px] rounded-lg border border-[gray] bg-[#0b1220] p-[5px] text-[gray]"
             id="passwordOne"
             name="passwordOne"
             type="password"
@@ -60,9 +75,12 @@ function SignUp() {
             required
           />
         </label>
-        <label>
-          <p>Confirm Password</p>
+        <label className="flex w-[250px] flex-col font-bold">
+          <span className="mb-[12px] w-[150px] text-left">
+            Confirm Password
+          </span>
           <input
+            className="h-[30px] rounded-lg border border-[gray] bg-[#0b1220] p-[5px] text-[gray]"
             id="passwordTwo"
             name="passwordTwo"
             type="password"
@@ -71,7 +89,7 @@ function SignUp() {
           />
         </label>
         <button
-          className="signup"
+          className="w-[250px] rounded-lg border border-[gray] bg-[#67e8f9] p-[8px] font-bold text-[#2c2b2b] hover:bg-[#5cd0df]"
           id="submitButton"
           name="submitButton"
           type="submit"
