@@ -1,92 +1,134 @@
 # Local monitoring
 
-## Start
-
-Requires Docker Desktop with its engine running, and Node.js 22.
-
-From the repository root:
+Requires Node.js 24 and Docker Compose. Run from the repo root:
 
 ```bash
+npm ci
 docker compose up -d
+npm run seed:monitoring
+npm run monitoring:sync
 ```
 
-Allow about 30 seconds for the first check.
+The enabled seed monitor is `000000000000000000000001`. Prometheus scrapes the vetted probe every 30 seconds for enabled monitors from the `local` region and retains seven days of metrics. Target sync updates the generated list without restarting Prometheus.
 
-- Prometheus: http://127.0.0.1:9090
-- Blackbox Exporter: http://127.0.0.1:9115
+| Optional root `.env` setting | Local default |
+| --- | --- |
+| `MONGODB_URI` | `mongodb://127.0.0.1:27018` |
+| `PROMETHEUS_URL` | `http://127.0.0.1:9090` |
 
-The demo monitor `demo-example` checks http://example.com every
-30 seconds from the `local` region. Metrics are retained for seven days.
+## Incidents and Discord
 
-## Backend integration
+Run `npm run monitoring:incidents` in a separate terminal. One evaluator opens an incident after three distinct consecutive failed probes and confirms recovery after two successes. Missing data breaks the streak and leaves open incidents open.
 
-Import into the shared Express backend; no separate API server is needed.
-Adjust the relative import path for your route file:
+Set `DISCORD_WEBHOOK_URL` in the root `.env` and run `npm run monitoring:notifications` in another terminal. All queued alerts, including backlog, go to the configured channel. Use a test channel during development. Temporary failures retry up to five total attempts. An interrupted send can result in a duplicate Discord message.
 
-```js
-import { getMonitorRegions } from "./server/services/monitoring/monitoringService.js";
+Stop the running commands with Ctrl+C, then run `docker compose stop` to preserve data.
 
-const result = await getMonitorRegions("demo-example", {
-  expectedRegions: ["local"],
-  freshnessSeconds: 90,
-});
-```
+## Backend entry points
 
-Example result:
+Import these functions from `server/services/monitoring/`. Saved-monitor IDs are MongoDB ObjectIds converted to strings.
+
+| Module | Function |
+| --- | --- |
+| `quickCheck.js` | `quickCheckWebsite(url)` runs a one-time probe. A target failure returns `success: false`. Invalid input and service errors throw. |
+| `monitoringService.js` | `getMonitorRegions(id)` returns status, last check time, and latency. |
+| `monitorHistory.js` | `getMonitorHistory(id, options)` returns chart snapshots. Use whole Unix seconds, a window of at most seven days, and a step of at least 30 seconds with at most 2,000 points. |
+| `monitorSummary.js` | `getMonitorSummary(id, { window })` returns current status and sample-based uptime for `1h`, `24h`, or `7d`. |
+| `incidentQueries.js` | `listMonitorIncidents(id, options)` returns a cursor-paginated list. `getMonitorIncident(id, incidentId)` returns details or `null`. |
+| `monitorTargetSync.js` | `syncMonitorTargets()` refreshes targets after a monitor changes. A sync error leaves the last target list in place. |
+
+Timestamps are UTC and latency is in milliseconds through receipt of the HTTP response headers. Missing observations return `null`. Plot history by `evaluatedAt` and use `checkedAt` for the probe timestamp.
+
+Mount `handleQuickCheck` from `quickCheckHandler.js` at `POST /api/checks/quick` after `express.json()` and before the catch-all 404. Send `{ "url": "https://example.com" }`. The local demo accepts only `example.com`. Results return HTTP 200, invalid input returns 400, and probe service errors return 502.
+
+## Example responses
+
+### Quick check
 
 ```json
 {
-  "monitorId": "demo-example",
+  "url": "https://example.com/",
+  "success": true,
+  "httpStatus": 200,
+  "responseTimeMs": 41,
+  "checkedAt": "2026-12-12T00:41:26.695Z",
+  "region": "local",
+  "error": null
+}
+```
+
+### Regional results
+
+```json
+{
+  "monitorId": "000000000000000000000001",
   "regions": [
     {
       "region": "local",
       "status": "operational",
-      "lastCheckedAt": "2026-12-10T22:14:46.703Z",
-      "responseTimeMs": 18
+      "lastCheckedAt": "2026-12-11T23:31:18.639Z",
+      "responseTimeMs": 36
     }
   ]
 }
 ```
 
-- operational: fresh, successful regional probe.
-- down: fresh regional probe failed its success criteria.
-- unknown: missing/stale results or unsuccessful exporter collection.
-- lastCheckedAt: stored probe sample timestamp in UTC; may be null.
-- responseTimeMs: rounded total probe duration in milliseconds;
-  null when results are unusable or no HTTP response was received.
+### Chart history (points abbreviated)
 
-Prometheus connection/query failures throw errors. Calling routes must
-handle them and enforce organization authorization.
-
-PROMETHEUS_URL defaults to http://127.0.0.1:9090.
-Override it in the backend environment when deploying elsewhere.
-
-## Current scope
-
-This PR provides local monitoring and the getMonitorRegions function.
-It does not implement Express routes, MongoDB target synchronization,
-quick checks, historical APIs, incidents, or notifications.
-
-Monitor IDs currently come from static Prometheus configuration.
-MongoDB integration will use the monitor's \_id converted to a string.
-An unknown ID returns unknown regional results; this function does not
-verify whether a monitor exists in MongoDB.
-
-The caller supplies expected regions. This prototype assumes one target
-per monitor and region. Regional down status is not incident confirmation.
-
-## Manual verification completed
-
-- Healthy website returns operational.
-- HTTP 503 returns down.
-- Changing the test website to HTTP 200 returns operational.
-- Missing region returns unknown.
-- Stopping Blackbox returns unknown; recovery was exercised separately.
-
-## Stop
-
-```bash
-docker compose stop
+```json
+{
+  "monitorId": "000000000000000000000001",
+  "region": "local",
+  "start": "2026-12-11T22:00:00.000Z",
+  "end": "2026-12-11T23:00:00.000Z",
+  "stepSeconds": 30,
+  "points": [
+    {
+      "evaluatedAt": "2026-12-11T22:00:00.000Z",
+      "checkedAt": "2026-12-11T21:59:47.123Z",
+      "success": true,
+      "httpStatus": 200,
+      "responseTimeMs": 28
+    }
+  ]
+}
 ```
 
-This preserves stored measurements.
+### Monitor summary
+
+```json
+{
+  "monitorId": "000000000000000000000001",
+  "status": "operational",
+  "lastCheckedAt": "2026-12-11T23:31:18.639Z",
+  "responseTimeMs": 36,
+  "uptime": {
+    "percent": 99.17,
+    "window": "1h",
+    "sampleCount": 120
+  }
+}
+```
+
+### Incident details
+
+```json
+{
+  "incidentId": "de305d54-75b4-431b-adb2-eb6b9e546014",
+  "monitorId": "000000000000000000000001",
+  "region": "local",
+  "target": "http://example.com/",
+  "status": "resolved",
+  "startedAt": "2026-12-12T00:00:00.000Z",
+  "confirmedAt": "2026-12-12T00:01:00.000Z",
+  "recoveredAt": "2026-12-12T00:01:30.000Z",
+  "resolvedAt": "2026-12-12T00:02:00.000Z",
+  "durationMs": 90000
+}
+```
+
+Incident lists use the same incident objects inside { monitorId, incidents, nextCursor }, with nextCursor set to null on the last page.
+
+These services use the development schema and local region. Routes must enforce monitor ownership. The quick-check route and recurring scrape endpoint are limited to example.com for this demo. Probes dial a validated IPv4 address and stop at redirects. Before opening checks to arbitrary targets, enforce network egress restrictions and add public-route rate and concurrency limits.
+
+Run `npm run test:incidents` for unit tests and `npm run test:incidents:integration` with MongoDB running.
