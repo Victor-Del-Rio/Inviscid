@@ -2,12 +2,14 @@
 import authRoutes from './auth_routes.js';
 import publicRoutes from './public_routes.js';
 import orgRoutes from './org_routes.js';
+import { handleQuickCheck } from '../services/monitoring/quickCheckHandler.js';
 
 const constructorMethod = (app) => {
     app.use('/api/auth', authRoutes); // Single app.use just to model the constructorMethod for this file
     // We can integrate other routes later once I look into all the other things that need to be done
     app.use('/api/public', publicRoutes);
     app.use('/api/orgs', orgRoutes);
+    app.post('/api/checks/quick', handleQuickCheck);
 
     app.use((req, res) => {
         return res.status(404).json({ error: 'Route not found' });
