@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import * as helper from '../helpers.js';
+import validator from 'validator';
 
 const router = Router();
 
@@ -9,7 +9,10 @@ router.get('/health', (req, res) => {
 
 router.get('/check', async (req, res) => {
     let url = req.query.url;
-    if (!url || typeof url !== "string" || !url.trim() || !helper.isValidHttpUrl(url.trim())) {
+    if (!url || typeof url !== "string" || !validator.isURL(url.trim(), { 
+        protocols: ['http', 'https'], 
+        require_protocol: true })
+    ) {
         return res.status(400).json({ error: 'A valid http(s) url must be supplied.' });
     }
     url = url.trim();

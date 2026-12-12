@@ -1,8 +1,10 @@
-export const isValidHttpUrl = (string) => {
-    try {
-        const url = new URL(string);
-        return url.protocol === 'http:' || url.protocol === 'https:';
-    } catch (err) {
-        return false;
+export const sendResult = (
+    res,
+    returnObject,
+    goodStatus
+) => {
+    if (returnObject.error) {
+        return res.status(returnObject.status ?? 500).json({ error: returnObject.error });
     }
+    return res.status(goodStatus).json(returnObject.data);
 };

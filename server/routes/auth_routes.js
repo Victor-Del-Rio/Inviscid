@@ -4,6 +4,7 @@ const router = Router();
 //import * as help from '../helpers.js';
 import { auth } from '../config/firebase.js';
 import { requireAuth } from '../middleware/auth.js';
+// import * as orgData from '../data/orgData.js';
 
 const expiresIn = 60*60*24*7*1000;
 
@@ -32,6 +33,13 @@ router.route('/session').post(async (req, res) => {
     if (!(new Date().getTime() / 1000 - decodedIdToken.auth_time < 5 * 60)) {
         return res.status(401).json({ error: 'Recent sign-in required' });
     }
+
+    // // Runs on every sign in, but data function has to check if the user
+    // // has a personal org. If they do, don't do anything, but if they don't create one.
+    // const gpo = await orgData.guaranteePersonalOrg(decodedIdToken.uid, decodedIdToken.email);
+    // if (gpo.error) {
+    //     return res.status(gpo.status ?? 500).json({error: gpo.error});
+    // }
 
     const sessionCookie = await auth.createSessionCookie(idToken, {expiresIn});
 
