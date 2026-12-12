@@ -40,6 +40,8 @@ Import these functions from `server/services/monitoring/`. Saved-monitor IDs are
 
 Timestamps are UTC and latency is in milliseconds. Missing observations return `null`. Plot history by `evaluatedAt` and use `checkedAt` for the probe timestamp.
 
+Mount `handleQuickCheck` from `quickCheckHandler.js` at `POST /api/checks/quick` after `express.json()` and before the catch-all 404. Send `{ "url": "https://example.com" }`. The local demo accepts only `example.com`. Results return HTTP 200, invalid input returns 400, and probe service errors return 502.
+
 ## Example responses
 
 ### Quick check
