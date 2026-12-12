@@ -182,6 +182,116 @@ Uptime is successful recorded probe samples divided by all recorded probe sample
 
 No samples returns `percent: null` and `sampleCount: 0`. Current status can be unknown while historical uptime is available.
 
+## Incident detection
+
+Keep target synchronization running, then start a separate terminal from the repository root:
+
+```bash
+npm run monitoring:incidents
+```
+
+This starts one incident evaluator, creates the required MongoDB indexes, evaluates immediately, and repeats approximately every 30 seconds after the previous cycle finishes. Stop it with Ctrl+C. It needs MongoDB and Prometheus; Blackbox supplies the recurring probes through the existing monitoring stack. It does not send notifications or open an HTTP server.
+
+### Detection rules
+
+- Three consecutive distinct failed probe samples open an incident.
+- Two consecutive distinct successful samples confirm recovery.
+- Unknown samples and gaps longer than 90 seconds break pending streaks, without resolving an open incident.
+- Duplicate and out-of-order samples are ignored using a persisted timestamp.
+- URL changes reset pending streaks. Only observations matching the currently configured normalized URL are evaluated.
+- Paused or deleted monitors stop evaluation and reset pending streaks. Their open incidents remain open; pausing/deleting is not evidence of recovery.
+- Missing or stale measurements are unknown, not website failures.
+
+The evaluator reads original `probe_success` and `up` samples, not chart snapshots. It checks the local region only. A first evaluation reads up to ten minutes of history; subsequent evaluations catch up from the saved position, capped at one hour. A longer interruption is reported as `historyTruncated: true`; this is not a complete outage log for unobserved periods. Changes entirely between polling cycles cannot be detected unless the calling routes explicitly evaluate/reset the monitor after the database change.
+
+### Persistence and recovery
+
+`incidents` stores outage records. `incidentStates` stores the last processed timestamp, source URL, streak counters, active incident ID, and any pending transition. A partial unique index prevents multiple open incidents per monitor.
+
+Before changing an incident, the processor saves its updated state with a pending transition. The transition is applied idempotently and then cleared. Pending transitions are retried before normal evaluation, including after a restart. Failed transitions remain stored for retry; their monitor is reported as an error while other monitors can continue.
+
+This is a single-writer design for standalone MongoDB, not a distributed transaction. Run exactly one incident evaluator process. Do not run the standalone command if Express starts the evaluator itself. Lists can briefly lag the saved detection state until a pending transition finishes. Returned transitions are not a durable notification queue.
+
+Incident IDs are UUID strings; monitor IDs are MongoDB ObjectIds represented as strings. Existing test-only synthetic monitor IDs are ignored by the production evaluation loop.
+
+### Backend functions
+
+Imports below assume a calling file at the repository root. Adjust relative paths as needed.
+
+```js
+import { startIncidentEvaluation } from "./server/services/monitoring/incidentRunner.js";
+
+const stopIncidents = await startIncidentEvaluation();
+```
+
+Call `await stopIncidents()` during application shutdown. Startup rejects when database/index setup fails; errors during scheduled cycles are logged and retried.
+
+To evaluate once instead of starting the loop:
+
+```js
+import { ensureIncidentStorage } from "./server/services/monitoring/incidentStore.js";
+import { evaluateMonitorIncidents, evaluateAllMonitorIncidents } from "./server/services/monitoring/incidentService.js";
+
+await ensureIncidentStorage();
+const oneMonitor = await evaluateMonitorIncidents(monitorId);
+const allMonitors = await evaluateAllMonitorIncidents();
+```
+
+Initialize storage before using these functions. `evaluateAllMonitorIncidents()` recovers pending transitions, evaluates saved monitors, and handles deleted monitors with saved state. It returns `{ results, errors }`. A monitor result contains `monitorId`, `processedSamples`, and `transitions`; active-monitor results also include `unknown` and `historyTruncated`. Paused/deleted results have `skipped: "paused"` or `"deleted"`. These internal functions do not enforce organization authorization.
+
+### Incident list and details
+
+```js
+import { listMonitorIncidents, getMonitorIncident } from "./server/services/monitoring/incidentQueries.js";
+
+const page = await listMonitorIncidents(monitorId, {
+  status: "resolved",
+  limit: 20,
+});
+
+const nextPage = page.nextCursor
+  ? await listMonitorIncidents(monitorId, {
+      status: "resolved",
+      limit: 20,
+      cursor: page.nextCursor,
+    })
+  : null;
+
+const incident = await getMonitorIncident(monitorId, incidentId);
+```
+
+`status` is optional (`open` or `resolved`). `limit` defaults to 20 and must be an integer from 1 to 100. Lists are newest first, using an opaque cursor to handle ties. Keep the same monitor and status filter when following a cursor. The result is `{ monitorId, incidents, nextCursor }`; `nextCursor` is null at the end. Detail lookup is scoped to both monitor and incident and returns null when not found. Routes must verify monitor existence and organization access before calling either function.
+
+Example resolved incident:
+
+```json
+{
+  "incidentId": "de305d54-75b4-431b-adb2-eb6b9e546014",
+  "monitorId": "000000000000000000000001",
+  "region": "local",
+  "target": "http://example.com/",
+  "status": "resolved",
+  "startedAt": "2026-12-12T00:00:00.000Z",
+  "confirmedAt": "2026-12-12T00:01:00.000Z",
+  "recoveredAt": "2026-12-12T00:01:30.000Z",
+  "resolvedAt": "2026-12-12T00:02:00.000Z",
+  "durationMs": 90000
+}
+```
+
+`startedAt` is the first failed sample in the confirmed streak. `confirmedAt` is the third failure. `recoveredAt` is the first success in the confirmed recovery streak; `resolvedAt` is the second success. Duration runs from `startedAt` to `recoveredAt`, not to the later confirmation. Open incidents have null recovery times and duration. The target identifies the URL when the incident opened; an edit does not itself resolve that incident.
+
+Incident services use `MONITORING_DB_NAME` if supplied, defaulting to `inviscid_monitoring_dev`. Leave it unset for normal operation: the existing seed and target-sync services still use the fixed development database.
+
+### Incident tests
+
+```bash
+npm run test:incidents
+npm run test:incidents:integration
+```
+
+Unit tests need no running services. Integration tests need MongoDB, use the separate `inviscid_incident_tests` database and unique test records, and clean up their own records. Prometheus responses are controlled test fixtures; no third-party site is deliberately disrupted. Tests cover thresholds, duplicate/out-of-order samples, unknowns, gaps, URL changes, persisted lifecycle, interrupted writes, uniqueness, pagination, scoping, real-sample orchestration, and runner shutdown/restart.
+
 ## Target synchronization
 
 ```js
@@ -223,11 +333,11 @@ The loop retries failures without overlapping its own scheduled attempts. When E
 
 ## Scope and limitations
 
-Implemented: local checks, MongoDB target generation, atomic file replacement, periodic reconciliation, regional results, chart history, sample-based uptime summaries, and one-time quick checks.
+Implemented: local checks, MongoDB target generation, atomic file replacement, periodic reconciliation, regional results, chart history, sample-based uptime summaries, one-time quick checks, and persisted incident detection/recovery.
 
 Enabled URLs undergo protocol, credential, port, and DNS/IP validation. Automatic probe redirects are disabled; supply the final destination URL. DNS validation does not prevent DNS rebinding. Probe-side network restrictions are still required before accepting arbitrary public users.
 
-Pending: Express routes and authorization, integration with the team's final schema, incidents, notifications, live updates, additional geographic regions, and configurable intervals. The frontend and HTTP routes for quick checks, history, and summaries are not implemented by these service functions.
+Pending: Express routes and authorization, integration with the team's final schema, notifications, live updates, additional geographic regions, and configurable intervals. The frontend and HTTP routes for quick checks, history, summaries, and incidents are not implemented by these service functions. Incident acknowledgment and notifications are not included.
 
 ## Verification performed during development
 
@@ -250,7 +360,7 @@ Pending: Express routes and authorization, integration with the team's final sch
 
 ## Stop
 
-Stop the reconciliation command with Ctrl+C, then stop the containers:
+Stop both the reconciliation and incident commands with Ctrl+C, then stop the containers:
 
 ```bash
 docker compose stop

@@ -29,7 +29,6 @@ export const validateMonitorUrl = async (input) => {
     throw new Error("URLs must not contain credentials");
   }
 
-  // Explicit default ports are normalized to an empty string by URL.
   if (url.port) {
     throw new Error("Only default HTTP and HTTPS ports are supported");
   }
