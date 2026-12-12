@@ -1,0 +1,10 @@
+*
+!scripts/
+!scripts/runVettedProbe.js
+!server/
+!server/services/
+!server/services/monitoring/
+!server/services/monitoring/pinnedHttpProbe.js
+!server/services/monitoring/probeDestination.js
+!server/services/monitoring/probeAddressPolicy.js
+!server/services/monitoring/probeMetrics.js
