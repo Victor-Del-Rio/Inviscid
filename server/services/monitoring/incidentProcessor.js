@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createIncidentState } from "./incidentPolicy.js";
 import { evaluateIncidentObservation } from "./incidentEvaluator.js";
 import { withIncidentDatabase } from "./incidentStore.js";
+import { queueIncidentNotification } from "./notificationQueue.js";
 
 let pendingProcessing = Promise.resolve();
 
@@ -60,6 +61,12 @@ const finishPendingTransition = async (db, document) => {
   } else {
     throw new Error("Unknown pending incident transition");
   }
+
+  await queueIncidentNotification(db, {
+    incidentId: transition.incidentId,
+    monitorId: document.monitorId,
+    type: transition.type,
+  });
 
   await db
     .collection("incidentStates")
@@ -134,7 +141,8 @@ export const processIncidentObservation = (monitorId, observation) => {
 export const recoverPendingIncidents = () => {
   const operation = pendingProcessing.then(() =>
     withIncidentDatabase(async (db) => {
-      const documents = await db.collection("incidentStates")
+      const documents = await db
+        .collection("incidentStates")
         .find({ pendingTransition: { $exists: true, $ne: null } })
         .toArray();
 
@@ -146,7 +154,10 @@ export const recoverPendingIncidents = () => {
           await finishPendingTransition(db, document);
           recoveredTransitions += 1;
         } catch (error) {
-          errors.push({ monitorId: document.monitorId, message: error.message });
+          errors.push({
+            monitorId: document.monitorId,
+            message: error.message,
+          });
         }
       }
 
