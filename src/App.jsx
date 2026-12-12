@@ -30,7 +30,6 @@ function App() {
           <Route path="/monitor" element={<Monitor />} />
           <Route path="/orgs" element={<Organizations />} />
           <Route path="/monitor" element={<Monitor />} />
-
         </Routes>
       </div>
     </AuthProvider>
