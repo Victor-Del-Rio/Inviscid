@@ -11,7 +11,7 @@ const MonitorRegion = ({ monitorId, placeholder=undefined }) => {
                 setLoading(true);
                 setError(null);
                 if (placeholder) {
-                    setRegions(placeholder);
+                    setRegions(placeholder.regions);
                     return;
                 }
 
