@@ -20,7 +20,7 @@ const MonitorSummary = ({ monitorId }) => {
                 const data = await response.json();
                 setSummary(data);
             } catch (err) {
-                setError(err.message);
+                setError(err);
             } finally {
                 setLoading(false);
             }
