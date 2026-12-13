@@ -2,12 +2,20 @@ import MonitoryHistory from "./MonitoryHistory";
 import MonitorRegion from "./MonitorRegion";
 import MonitorSummary from "./MonitorSummary";
 
-const LoggedOutMonitoring = () => {
-    const regionPlaceHolderData = {};
-    const summaryPlaceHolderData = {};
-    const historyPlaceHolderData = {};
+const LoggedOutMonitoring = ({ monitorId }) => {
+    if (monitorId === "placeholder") {
+        const regionPlaceHolderData = {};
+        const summaryPlaceHolderData = {};
+        const historyPlaceHolderData = {};
 
-    return (
+        return (
+            <>
+                <MonitorRegion />
+                <MonitorSummary />
+                <MonitoryHistory />
+            </>
+        )
+    } else return (
         <>
             <MonitorRegion />
             <MonitorSummary />

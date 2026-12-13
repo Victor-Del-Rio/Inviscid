@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import MonitorChartHistory from "./MonitorChartHistory";
 
-const MonitoryHistory = ({ monitorId }) => {
+const MonitoryHistory = ({ monitorId, placeholder=undefined }) => {
     const [history, setHistory] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -11,6 +11,11 @@ const MonitoryHistory = ({ monitorId }) => {
             try {
                 setLoading(true);
                 setError(null);
+
+                if (placeholder) {
+                    setHistory(placeholder);
+                    return;
+                }
 
                 const response = await fetch(`/api/monitors/${monitorId}/history`);
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const MonitorSummary = ({ monitorId }) => {
+const MonitorSummary = ({ monitorId, placeholder=undefined }) => {
     const [summary, setSummary] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -10,6 +10,11 @@ const MonitorSummary = ({ monitorId }) => {
             try {
                 setLoading(true);
                 setError(null);
+                
+                if (placeholder) {
+                    setSummary(placeholder);
+                    return;
+                }
 
                 const response = await fetch(`/api/monitors/${monitorId}/summary`);
 

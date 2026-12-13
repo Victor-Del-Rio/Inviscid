@@ -27,7 +27,7 @@ function App() {
             <Route path="/dashboard" element={<HomeDashboard />} />
           </Route>
 
-          <Route path="/monitor" element={<Monitor />} />
+          <Route path="/monitor/:id" element={<Monitor />} />
           <Route path="/orgs" element={<Organizations />} />
         </Routes>
       </div>

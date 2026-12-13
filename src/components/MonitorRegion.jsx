@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const MonitorRegion = ({ monitorId }) => {
+const MonitorRegion = ({ monitorId, placeholder=undefined }) => {
     const [regions, setRegions] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -10,6 +10,10 @@ const MonitorRegion = ({ monitorId }) => {
             try {
                 setLoading(true);
                 setError(null);
+                if (placeholder) {
+                    setRegions(placeholder);
+                    return;
+                }
 
                 const response = await fetch(`/api/monitors/${monitorId}/regions`);
 
