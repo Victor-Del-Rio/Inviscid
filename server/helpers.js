@@ -1,4 +1,5 @@
 import validator from 'validator';
+import { syncMonitorTargets } from './services/monitoring/monitorTargetSync.js';
 
 export const sendResult = (
     res,
@@ -11,11 +12,23 @@ export const sendResult = (
     return res.status(goodStatus).json(returnObject.data);
 };
 
-export const isValidOrgName = (
-    orgName
+export const isValidName = (
+    name
 ) => {
-    if (!orgName || typeof orgName !== "string" || !orgName.trim() || orgName.trim().length > 50 || !validator.isAlphanumeric(orgName.trim(), 'en-US', { ignore: " -_'&." })) {
+    if (!name || typeof name !== "string" || !name.trim() || name.trim().length > 50 || !validator.isAlphanumeric(name.trim(), 'en-US', { ignore: " -_'&." })) {
         return false;
     }
     return true;
+}
+
+export const syncTargetsHelper = async (
+    errorObj
+) => {
+    if (!errorObj) {
+        try {
+            await syncMonitorTargets();
+        } catch (e) {
+            console.error(e);
+        }
+    }
 }

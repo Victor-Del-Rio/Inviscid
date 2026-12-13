@@ -4,7 +4,10 @@
 
 import { ObjectId } from 'mongodb';
 
-const orgs = [];
+// these arrays model collections btw
+export const orgs = [];
+export let invites = [];
+const monitors = [];
 
 // For the POST route for /api/orgs
 export const createOrg = async (
@@ -64,6 +67,8 @@ export const deleteOrg = async (orgId) => {
         return { error: 'Org not found', status: 404 };
     }
     orgs.splice(index, 1);
+    // This part here deletes the invites of the org being deleted
+    invites = invites.filter((invite) => invite.orgId !== orgId);
     return { data: { _id: orgId, deleted: true } };
 };
 
@@ -115,8 +120,8 @@ export const guaranteePersonalOrg = async (uid, email) => {
     return { data: org };
 };
 
-// Adds someone to an org. Not used by any route yet; the invite-accept
-// route will need it. Until then it's handy for testing with a second user.
+// Adds someone to an org. This is going to be used to accept an invite sent
+// to a user for acceptInvite.
 export const addMember = async (orgId, uid, email, role) => {
     const org = orgs.find((org) => org._id === orgId);
     if (!org) {
@@ -128,4 +133,28 @@ export const addMember = async (orgId, uid, email, role) => {
     const member = { uid: uid, email: email, role: role };
     org.members.push(member);
     return { data: member };
+};
+
+// For POST /api/orgs/:orgId/invites
+export const sendInvite = async (orgId, orgName, email, role, invitedBy) => {
+    const existingInvite = invites.find((invite) => invite.orgId == orgId && invite.email === email);
+    if (existingInvite) {
+        return { error: 'An invite is already pending for this email', status: 409 };
+    }
+    const invite = {
+        _id: new ObjectId().toString(),
+        orgId,
+        orgName,
+        email,
+        role,
+        invitedBy
+    };
+    invites.push(invite);
+    return { data: invite };
+};
+
+// For GET /api/orgs/:orgId/invites
+export const getOrgInvites = async (orgId) => {
+    const orgInvites = invites.filter((invite) => invite.orgId == orgId);
+    return { data: orgInvites };
 };

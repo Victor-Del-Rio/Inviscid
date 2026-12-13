@@ -12,7 +12,7 @@ router
     .route('/')
     .post(requireAuth, async (req, res) => {
         let orgName = req.body?.name;
-        if (!helper.isValidOrgName(orgName)) {
+        if (!helper.isValidName(orgName)) {
             return res.status(400).json({ error: "Organization name supplied must be 1-50 characters in length and can only contain letters, numbers, spaces, and the following special character symbols: -_'&." });
         }
         orgName = orgName.trim();
@@ -36,7 +36,7 @@ router
         const updateObj = {};
 
         if (req.body?.name !== undefined) {
-            if (!helper.isValidOrgName(req.body.name)) {
+            if (!helper.isValidName(req.body.name)) {
                 return res.status(400).json({ error: "Organization name supplied must be 1-50 characters in length and can only contain letters, numbers, spaces, and the following special character symbols: -_'&." });
             }
             updateObj['name'] = req.body.name.trim();
@@ -59,15 +59,7 @@ router
         const deleteOrg = await orgData.deleteOrg(orgId);
         // Deleting an org also deletes the monitors and invites that were part of that org
         // must be done in the data layer
-        if (!deleteOrg.error) {
-            try {
-                await syncMonitorTargets();
-            } catch (e) {
-                console.error("Monitor sync failed after org deletion: ", e);
-            }
-            // so Prometheus can stop checking the deleted monitors
-            // Again, relies on the fact that we delete those monitors in the data layer
-        }
+        await helper.syncTargetsHelper(deleteOrg.error);
         return helper.sendResult(res, deleteOrg, 200);
     });
 
@@ -119,6 +111,40 @@ router
 
         const deletedMember = await orgData.deleteMember(req.params.orgId, userId);
         return helper.sendResult(res, deletedMember, 200);
+    });
+    
+router
+    .route('/:orgId/invites')
+    .post(requireAuth, requireAdmin, async(req, res) => {
+        if (req.org.personal) {
+            return res.status(403).json({error: "Inviting anyone to your personal org is forbidden."});
+        }
+        let emailToInvite = req.body?.email;
+        if (!emailToInvite || typeof emailToInvite !== "string" || !emailToInvite.trim() || !validator.isEmail(emailToInvite.trim())) {
+            return res.status(400).json({error: "A valid email must be provided in order to send an invite."});
+        }
+        emailToInvite = emailToInvite.trim().toLowerCase();
+
+        const possibleRoles = ['member', 'admin']
+        let roleOfInvitee = req.body?.role;
+        if (!roleOfInvitee || typeof roleOfInvitee !== "string" || !roleOfInvitee.trim() || !possibleRoles.includes(roleOfInvitee.trim())) {
+            return res.status(400).json({ error: "Invitee must only be invited to the org as a member or an admin." });
+        }
+        roleOfInvitee = roleOfInvitee.trim();
+
+        const existingMember = req.org.members.find((member) => member.email.toLowerCase() === emailToInvite);
+        if (existingMember) {
+            return res.status(409).json({ error: "Invitee is already a member of the Org."});
+        }
+
+        // pending invite for user will be checked within the data layer, since it 
+        // requires looking into the collection to find an existing invite.
+        const inviteEmail = await orgData.sendInvite(req.params.orgId, req.org.name, emailToInvite, roleOfInvitee, req.user.uid);
+        return helper.sendResult(res, inviteEmail, 201);
+    })
+    .get(requireAuth, requireAdmin, async(req, res) => {
+        const getOrgInvites = await orgData.getOrgInvites(req.params.orgId);
+        return helper.sendResult(res, getOrgInvites, 200);
     });
 
 export default router;
