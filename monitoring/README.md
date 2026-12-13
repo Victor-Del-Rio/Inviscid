@@ -9,13 +9,12 @@ npm run seed:monitoring
 npm run monitoring:sync
 ```
 
-The enabled seed monitor is `000000000000000000000001`. Prometheus checks enabled monitors every 30 seconds from the `local` region and retains seven days of metrics. Target sync updates the generated list without restarting Prometheus.
+The enabled seed monitor is `000000000000000000000001`. Prometheus scrapes the vetted probe every 30 seconds for enabled monitors from the `local` region and retains seven days of metrics. Target sync updates the generated list without restarting Prometheus.
 
 | Optional root `.env` setting | Local default |
 | --- | --- |
 | `MONGODB_URI` | `mongodb://127.0.0.1:27018` |
 | `PROMETHEUS_URL` | `http://127.0.0.1:9090` |
-| `BLACKBOX_URL` | `http://127.0.0.1:9115` |
 
 ## Incidents and Discord
 
@@ -38,7 +37,9 @@ Import these functions from `server/services/monitoring/`. Saved-monitor IDs are
 | `incidentQueries.js` | `listMonitorIncidents(id, options)` returns a cursor-paginated list. `getMonitorIncident(id, incidentId)` returns details or `null`. |
 | `monitorTargetSync.js` | `syncMonitorTargets()` refreshes targets after a monitor changes. A sync error leaves the last target list in place. |
 
-Timestamps are UTC and latency is in milliseconds. Missing observations return `null`. Plot history by `evaluatedAt` and use `checkedAt` for the probe timestamp.
+Timestamps are UTC and latency is in milliseconds through receipt of the HTTP response headers. Missing observations return `null`. Plot history by `evaluatedAt` and use `checkedAt` for the probe timestamp.
+
+Mount `handleQuickCheck` from `quickCheckHandler.js` at `POST /api/checks/quick` after `express.json()` and before the catch-all 404. Send `{ "url": "https://example.com" }`. The local demo accepts only `example.com`. Results return HTTP 200, invalid input returns 400, and probe service errors return 502.
 
 ## Example responses
 
@@ -128,6 +129,6 @@ Timestamps are UTC and latency is in milliseconds. Missing observations return `
 
 Incident lists use the same incident objects inside { monitorId, incidents, nextCursor }, with nextCursor set to null on the last page.
 
-These services use the development schema and local region. Routes must enforce monitor ownership. Before exposing user-supplied probes publicly, add rate limits and enforce destination restrictions at the probe network boundary.
+These services use the development schema and local region. Routes must enforce monitor ownership. The quick-check route and recurring scrape endpoint are limited to example.com for this demo. Probes dial a validated IPv4 address and stop at redirects. Before opening checks to arbitrary targets, enforce network egress restrictions and add public-route rate and concurrency limits.
 
 Run `npm run test:incidents` for unit tests and `npm run test:incidents:integration` with MongoDB running.
