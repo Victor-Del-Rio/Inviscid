@@ -39,6 +39,7 @@ const MonitorChartHistory = ({ points }) => {
                         connectNulls={false} />
                 </LineChart>
             </ResponsiveContainer>
+            
         </div>
     );
 };
