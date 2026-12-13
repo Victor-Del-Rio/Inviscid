@@ -1,8 +1,7 @@
-import React, { useContext } from "react";
+import { useContext } from "react";
 import { NavLink } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import SignOutButton from "./SignOut";
-import "../App.css";
 
 const Navigation = () => {
   const { currentUser } = useContext(AuthContext);
@@ -11,19 +10,25 @@ const Navigation = () => {
 
 const NavigationAuth = () => {
   return (
-    <nav className="navigation">
-      <ul>
-        <li>
-          <NavLink to="/" className="nav-home">
+    <nav>
+      <ul className="flex items-center list-none gap-[30px] p-0 m-0">
+        <li className="rounded-md">
+          <NavLink
+            to="/"
+            className="flex rounded-md border border-[gray] bg-[#0f1a2f] p-2 font-bold text-[#67e8f9] no-underline hover:bg-[#243047]"
+          >
             Home
           </NavLink>
         </li>
-        <li>
-          <NavLink to="/dashboard" className="dashboard">
+        <li className="rounded-md">
+          <NavLink
+            to="/dashboard"
+            className="flex rounded-md border border-[gray] bg-[#0f1a2f] p-2 font-bold text-[#67e8f9] no-underline hover:bg-[#243047]"
+          >
             Dashboard
           </NavLink>
         </li>
-        <li>
+        <li className="rounded-md">
           <SignOutButton />
         </li>
       </ul>
@@ -33,20 +38,29 @@ const NavigationAuth = () => {
 
 const NavigationNonAuth = () => {
   return (
-    <nav className="navigation">
-      <ul>
-        <li>
-          <NavLink to="/" className="nav-home">
+    <nav>
+      <ul className="flex items-center list-none gap-[30px] p-0 m-0">
+        <li className="rounded-md">
+          <NavLink
+            to="/"
+            className="flex rounded-md border border-[gray] bg-[#0f1a2f] p-2 font-bold text-[#67e8f9] no-underline hover:bg-[#243047]"
+          >
             Home
           </NavLink>
         </li>
-        <li>
-          <NavLink to="/signin" className="signin">
+        <li className="rounded-md">
+          <NavLink
+            to="/signin"
+            className="flex rounded-md border border-[gray] bg-[#67e8f9] p-2 font-bold text-[#2c2b2b] no-underline hover:bg-[#5cd0df]"
+          >
             Sign In
           </NavLink>
         </li>
-        <li>
-          <NavLink to="/signup" className="signin">
+        <li className="rounded-md">
+          <NavLink
+            to="/signup"
+            className="flex rounded-md border border-[gray] bg-[#67e8f9] p-2 font-bold text-[#2c2b2b] no-underline hover:bg-[#5cd0df]"
+          >
             Sign Up
           </NavLink>
         </li>
