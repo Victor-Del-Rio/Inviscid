@@ -1,7 +1,7 @@
 import * as orgData from '../data/orgData.js';
 import { ObjectId } from 'mongodb';
 
-const rankings = {
+export const rankings = {
     'member': 1,
     'admin': 2,
     'owner': 3
@@ -59,3 +59,4 @@ async function checkOrgRole(req, res, next, role) {
     req.membership = memberInfo;
     return next();
 }
+

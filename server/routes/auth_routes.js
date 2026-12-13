@@ -1,10 +1,9 @@
 import {Router} from 'express';
 const router = Router();
-//import * as data from '../data/data.js'; // placeholder import
-//import * as help from '../helpers.js';
+// import * as help from '../helpers.js';
 import { auth } from '../config/firebase.js';
 import { requireAuth } from '../middleware/auth.js';
-// import * as orgData from '../data/orgData.js';
+import * as orgData from '../data/orgData.js';
 
 const expiresIn = 60*60*24*7*1000;
 
@@ -36,10 +35,10 @@ router.route('/session').post(async (req, res) => {
 
     // // Runs on every sign in, but data function has to check if the user
     // // has a personal org. If they do, don't do anything, but if they don't create one.
-    // const gpo = await orgData.guaranteePersonalOrg(decodedIdToken.uid, decodedIdToken.email);
-    // if (gpo.error) {
-    //     return res.status(gpo.status ?? 500).json({error: gpo.error});
-    // }
+    const gpo = await orgData.guaranteePersonalOrg(decodedIdToken.uid, decodedIdToken.email);
+    if (gpo.error) {
+        return res.status(gpo.status ?? 500).json({error: gpo.error});
+    }
 
     const sessionCookie = await auth.createSessionCookie(idToken, {expiresIn});
 
