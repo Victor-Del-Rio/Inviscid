@@ -2,9 +2,12 @@ import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
 import { requireMember, requireAdmin, requireOwner, rankings } from '../middleware/orgRole.js';
 import { syncMonitorTargets } from '../services/monitoring/monitorTargetSync.js';
+import { ObjectId } from 'mongodb';
+import { parseDiscordWebhookUrl } from '../services/monitoring/discordDelivery.js';
 import validator from 'validator';
 import * as helper from '../helpers.js';
 import * as orgData from '../data/orgData.js';
+import * as inviteData from '../data/inviteData.js';
 
 const router = Router();
 
@@ -146,5 +149,82 @@ router
         const getOrgInvites = await orgData.getOrgInvites(req.params.orgId);
         return helper.sendResult(res, getOrgInvites, 200);
     });
+
+router
+    .route('/:orgId/invites/:inviteId')
+    .delete(requireAuth, requireAdmin, async(req, res) => {
+        let inviteId = req.params.inviteId;
+        if (!inviteId || typeof inviteId !== "string" || !inviteId.trim() || !ObjectId.isValid(inviteId.trim())) {
+            return res.status(400).json({ error: "Invite ID must be provided as a valid ObjectId." });
+        }
+        inviteId = inviteId.trim();
+
+        const invite = await inviteData.getInviteById(inviteId);
+        if (!invite.data || invite.data.orgId.toString() !== req.params.orgId) {
+            return res.status(404).json({ error: "Invitation could not be found." });
+        }
+
+        const deleteInvite = await inviteData.deleteInviteById(inviteId);
+        return helper.sendResult(res, deleteInvite, 200);
+    });
+
+router
+    .route('/:orgId/notifications')
+    .get(requireAuth, requireAdmin, async(req, res) => {
+        return res.status(200).json(req.org.notificationConfig ?? {
+            email: false,
+            emailAddresses: [],
+            slackWebhookUrl: null,
+            discordWebhookUrl: null
+        });
+    })
+    .put(requireAuth, requireAdmin, async(req, res) => {
+        const email = req.body?.email;
+        if (typeof email !== "boolean") {
+            return res.status(400).json({ error: "Email must be toggled on or off for notification settings." });
+        }
+        let emailAddresses = req.body?.emailAddresses;
+        if (!emailAddresses || !Array.isArray(emailAddresses) || (emailAddresses.length === 0 && email)) {
+            return res.status(400).json({ error: "At least one email address must be supplied in an array if email notifications are toggled on." });
+        }
+        const allValidEmails = emailAddresses.every((add) => add && typeof add === "string" && validator.isEmail(add.trim()));
+        if (!allValidEmails) {
+            return res.status(400).json({ error: "Every email address provided must be a string in a valid email address format." });
+        }
+        emailAddresses = emailAddresses.map((add) => add.trim().toLowerCase());
+        let slackUrl = req.body?.slackWebhookUrl;
+        if (slackUrl) {
+            if (typeof slackUrl !== "string" || !slackUrl.trim() || !helper.isValidSlackWebhook(slackUrl.trim())) {
+                return res.status(400).json({ error: "Slack webhook URL must be provided as a valid webhook URL string." });
+            }
+            slackUrl = slackUrl.trim();
+        } else {
+            slackUrl = null;
+        }
+        let discordUrl = req.body?.discordWebhookUrl;
+        if (discordUrl) {
+            if (typeof discordUrl !== "string" || !discordUrl.trim()) {
+               return res.status(400).json({ error: "Discord webhook URL must be supplied as a valid URL string." });
+            }
+            try {
+                discordUrl = parseDiscordWebhookUrl(discordUrl).href;
+            } catch (e) {
+                return res.status(400).json({ error: "Discord webhook URL must be a valid Discord webhook link." });
+            }
+        } else {
+            discordUrl = null;
+        }
+
+        const notifConfig = {
+            email,
+            emailAddresses,
+            slackWebhookUrl: slackUrl,
+            discordWebhookUrl: discordUrl
+        };
+
+        const setOrgNotifConfig = await orgData.setNotifConfig(req.params.orgId, notifConfig);
+        return helper.sendResult(res, setOrgNotifConfig, 200);
+    });
+
 
 export default router;

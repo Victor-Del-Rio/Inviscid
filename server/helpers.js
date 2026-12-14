@@ -32,3 +32,22 @@ export const syncTargetsHelper = async (
         }
     }
 }
+
+const SLACK_WEBHOOK_REGEX = /^\/services\/T[A-Z0-9]+\/B[A-Z0-9]+\/[a-zA-Z0-9]+$/;
+
+export const isValidSlackWebhook = (
+    input
+) => {
+  try {
+    const url = new URL(input);
+    if (url.protocol !== "https:") return false;
+
+    if (url.hostname === "hooks.slack.com" || url.hostname === "hooks.gov-slack.com") {
+      return SLACK_WEBHOOK_REGEX.test(url.pathname);
+    }
+
+    return false;
+  } catch {
+    return false;
+  }
+}

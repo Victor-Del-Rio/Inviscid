@@ -4,6 +4,7 @@ import publicRoutes from './public_routes.js';
 import orgRoutes from './org_routes.js';
 import inviteRoutes from './invite_routes.js';
 import monitorRoutes from './monitor_routes.js';
+import incidentRoutes from './incident_routes.js';
 import { handleQuickCheck } from '../services/monitoring/quickCheckHandler.js';
 
 const constructorMethod = (app) => {
@@ -12,6 +13,7 @@ const constructorMethod = (app) => {
     app.use('/api/public', publicRoutes);
     app.use('/api/orgs', orgRoutes);
     app.use('/api/orgs/:orgId/monitors', monitorRoutes);
+    app.use('/api/orgs/:orgId/monitors/:monitorId/incidents', incidentRoutes);
     app.use('/api/invites', inviteRoutes);
     app.post('/api/checks/quick', handleQuickCheck);
 
