@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requirePublicOrg } from '../middleware/publicSecurity.js';
 import { requireOrgMonitor } from '../middleware/monitorSecurity.js';
+import * as orgData from '../data/orgData.js';
 import * as monitorData from '../data/monitorData.js';
 import * as helper from '../helpers.js';
 
@@ -9,6 +10,13 @@ const router = Router();
 router.get('/health', (req, res) => {
     return res.json({ ok: true, time: new Date().toISOString() });
 });
+
+router
+    .route('/orgs')
+    .get(async(req, res) => {
+        const allPublicOrgs = await orgData.getAllPublicOrgs();
+        return helper.sendResult(res, allPublicOrgs, 200);
+    })
 
 router
     .route('/orgs/:orgId/monitors')
