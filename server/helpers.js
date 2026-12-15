@@ -99,9 +99,24 @@ export const monitorHistoryHelper = async (
     }
 }
 
-export const validateId = async (id) => {
+export const validateId = (id) => {
     if (!id || typeof id !== "string" || !id.trim() || !ObjectId.isValid(id.trim())) {
         return false;
     }
     return true;
+}
+
+export const dataResult = (result, message, badStatus, idFields=[]) => {
+    if (!result) {
+        return { error: message, status: badStatus };
+    }
+    const docs = Array.isArray(result) ? result : [result];
+    for (let doc of docs) {
+        for (let field of idFields) {
+            if (doc[field] !== undefined && doc[field] !== null) {
+                doc[field] = doc[field].toString();
+            }
+        }
+    }
+    return { data: result };
 }
