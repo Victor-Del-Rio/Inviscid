@@ -1,5 +1,5 @@
 import { ObjectId } from 'mongodb';
-import * as orgData from '../data/orgData.js';
+import * as orgData from '../data/organizations.js';
 
 export async function requirePublicOrg(req, res, next) {
     let orgId = req.params.orgId;
