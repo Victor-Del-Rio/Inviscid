@@ -3,6 +3,8 @@
 // from the imports not being able to import valid functions.
 
 import { ObjectId } from 'mongodb';
+import { organization } from '../config/mongoCollections.js';
+import * as helper from '../helpers.js'
 
 // these arrays model collections btw
 export const orgs = [];
@@ -158,3 +160,10 @@ export const getOrgInvites = async (orgId) => {
     const orgInvites = invites.filter((invite) => invite.orgId == orgId);
     return { data: orgInvites };
 };
+
+// AN ACTUAL DATA FUNCTION
+export const getAllPublicOrgs = async () => {
+    const orgCollection = await organization();
+    const allPublicOrgs = await orgCollection.find({ isPublic: true, personal: false }).project({ _id: 1, name: 1 }).toArray();
+    return helper.dataResult(allPublicOrgs, "Could not fetch public orgs.", 500, ['_id']);
+}
