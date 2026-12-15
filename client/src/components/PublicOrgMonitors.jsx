@@ -15,9 +15,13 @@ const PublicOrgMonitors = ({ orgId, orgName, onBack }) => {
                 setError(null);
 
                 const response = await fetch(`/api/public/orgs/${orgId}/monitors`);
-                if (!response.ok) { throw "Failed to fetch organization monitors"; }
+                // if (!response.ok) { throw "Failed to fetch organization monitors"; }
 
                 const data = await response.json();
+                if (!response.ok) {
+                    console.log("Public monitors error:", data);
+                    throw data.error || "Failed to fetch organization monitors";
+                }
                 const monitorList = Array.isArray(data) ? data : data.data;
                 if (!Array.isArray(monitorList)) { throw "Invalid monitor results received"; }
 
