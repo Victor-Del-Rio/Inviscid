@@ -525,7 +525,7 @@ export const getAllPublicOrgs = async () => {
     .find({ isPublic: true, personal: false })
     .project({ _id: 1, name: 1 })
     .toArray();
-  return helper.dataResult(allPublicOrgs, "Could not fetch public orgs.", 500, [
+  return helpers.dataResult(allPublicOrgs, "Could not fetch public orgs.", 500, [
     "_id",
   ]);
 };
