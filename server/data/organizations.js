@@ -74,7 +74,9 @@ export const getUserOrgs = async (uid) => {
 
   const trimmedUid = uid.trim();
   const orgCollection = await organization();
-  const orgs = await orgCollection.find({ "members.uid": trimmedUid }).toArray();
+  const orgs = await orgCollection
+    .find({ "members.uid": trimmedUid })
+    .toArray();
 
   if (!orgs) {
     return { error: "Could not retrieve organizations", status: 500 };
@@ -525,7 +527,10 @@ export const getAllPublicOrgs = async () => {
     .find({ isPublic: true, personal: false })
     .project({ _id: 1, name: 1 })
     .toArray();
-  return helper.dataResult(allPublicOrgs, "Could not fetch public orgs.", 500, [
-    "_id",
-  ]);
+  return helpers.dataResult(
+    allPublicOrgs,
+    "Could not fetch public orgs.",
+    500,
+    ["_id"],
+  );
 };
