@@ -37,6 +37,14 @@ const NavigationAuth = () => {
           </NavLink>
         </li>
         <li className="rounded-md">
+          <NavLink
+            to="/public"
+            className="flex rounded-md border border-[gray] bg-[#0f1a2f] p-2 font-bold text-[#67e8f9] no-underline hover:bg-[#243047]"
+          >
+            See Public Orgs
+          </NavLink>
+        </li>
+        <li className="rounded-md">
           <SignOutButton />
         </li>
       </ul>
@@ -78,6 +86,14 @@ const NavigationNonAuth = () => {
             className="flex rounded-md border border-[gray] bg-[#67e8f9] p-2 font-bold text-[#2c2b2b] no-underline hover:bg-[#5cd0df]"
           >
             Sign Up
+          </NavLink>
+        </li>
+        <li className="rounded-md">
+          <NavLink
+            to="/public"
+            className="flex rounded-md border border-[gray] bg-[#0f1a2f] p-2 font-bold text-[#67e8f9] no-underline hover:bg-[#243047]"
+          >
+            See Public Orgs
           </NavLink>
         </li>
       </ul>

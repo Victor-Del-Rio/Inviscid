@@ -1,7 +1,7 @@
 
 import { useState } from "react";
-import PublicOrgList from "./PublicOrgList";
-import PublicOrgMonitors from "./PublicOrgMonitors";
+import PublicOrgList from "../components/PublicOrgList";
+import PublicOrgMonitors from "../components/PublicOrgMonitors";
 
 const Public = () => {
     const [selectedOrg, setSelectedOrg] = useState(null);

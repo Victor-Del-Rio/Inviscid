@@ -6,6 +6,6 @@ import { resolve } from "path";
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  envDir: resolve(__dirname, "..")
+  envDir: resolve(import.meta.dirname, ".."),
   server: { proxy: {'/api': 'http://localhost:3000'}}       
 });
