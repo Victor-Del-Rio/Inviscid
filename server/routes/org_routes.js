@@ -7,6 +7,7 @@ import { parseDiscordWebhookUrl } from '../services/monitoring/discordDelivery.j
 import validator from 'validator';
 import * as helper from '../helpers.js';
 import * as orgData from '../data/orgData.js';
+import * as monitorData from '../data/monitorData.js';
 import * as inviteData from '../data/inviteData.js';
 
 const router = Router();
@@ -43,6 +44,13 @@ router
                 return res.status(400).json({ error: "Organization name supplied must be 1-50 characters in length and can only contain letters, numbers, spaces, and the following special character symbols: -_'&." });
             }
             updateObj['name'] = req.body.name.trim();
+        }
+
+        if (req.body?.isPublic !== undefined) {
+            if (typeof req.body.isPublic !== "boolean") {
+                return res.status(400).json({ error: "Organization public status must be true or false." });
+            }
+            updateObj['isPublic'] = req.body.isPublic;
         }
 
         if (Object.keys(updateObj).length === 0) {
@@ -224,6 +232,37 @@ router
 
         const setOrgNotifConfig = await orgData.setNotifConfig(req.params.orgId, notifConfig);
         return helper.sendResult(res, setOrgNotifConfig, 200);
+    });
+
+router
+    .route('/:orgId/incidents')
+    .get(requireAuth, requireMember, async(req, res) => {
+        const status = req.query.status;
+        if (status !== undefined && !["open", "resolved"].includes(status)) {
+            return res.status(400).json({ error: "Incident status must be open or resolved." });
+        }
+
+        const limit = req.query.limit === undefined ? 20 : Number(req.query.limit);
+        if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
+            return res.status(400).json({ error: "Incident limit must be an integer between 1 and 100." });
+        }
+
+        let monitorsUnderOrg = await monitorData.getOrgMonitors(req.params.orgId);
+        if (monitorsUnderOrg.error || monitorsUnderOrg.data.length === 0) {
+            return helper.sendResult(res, monitorsUnderOrg, 200);
+        }
+        monitorsUnderOrg = monitorsUnderOrg.data.map((monitor) => monitor._id.toString());
+        try {
+            // TODO
+            const getAllOrgIncidents = await someFile.getAllOrgIncidents(req.params.orgId, monitorsUnderOrg, {
+                status,
+                limit
+            });
+            return res.status(200).json(getAllOrgIncidents);
+        } catch (e) {
+            console.error(e);
+            return res.status(502).json({ error: "Incident data unavailable" });
+        }
     });
 
 

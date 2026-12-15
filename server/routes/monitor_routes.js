@@ -5,11 +5,8 @@ import { requireOrgMonitor } from '../middleware/monitorSecurity.js';
 import * as helper from '../helpers.js';
 import * as monitorData from '../data/monitorData.js';
 import { validateMonitorUrl } from '../services/monitoring/validateMonitorUrl.js';
-import { getMonitorHistory } from '../services/monitoring/monitorHistory.js';
-import { getMonitorSummary } from '../services/monitoring/monitorSummary.js';
 import { getMonitorRegions } from '../services/monitoring/monitoringService.js';
 
-const timeOptions = ['1h', '24h', '7d'];
 const router = Router({ mergeParams: true });
 
 router
@@ -109,41 +106,13 @@ router
 router
     .route('/:monitorId/summary')
     .get(requireAuth, requireMember, requireOrgMonitor, async(req, res) => {
-        const window = req.query.window ?? '24h';
-        if (!timeOptions.includes(window)) {
-            return res.status(400).json({ error: "Window must be 1h, 24h, or 7d." });
-        }
-        try {
-            const summary = await getMonitorSummary(req.params.monitorId, { window });
-            return res.status(200).json(summary);
-        } catch (e) {
-            console.error(e);
-            return res.status(502).json({ error: "Monitoring data is unavailable right now." });
-        }
+        return helper.monitorSummaryHelper(req, res);
     });
 
 router
     .route('/:monitorId/history')
     .get(requireAuth, requireMember, requireOrgMonitor, async(req, res) => {
-        const range = req.query.range ?? '1h';
-        if (!timeOptions.includes(range)) {
-            return res.status(400).json({ error: "Range must be 1h, 24h, or 7d." });
-        }
-
-        const rangeSeconds = range === '1h' ? 3600 : (range === '24h' ? 86400 : 604800);
-        const stepSeconds = range === '1h' ? 30 : (range === '24h' ? 60 : 600); 
-        const endSeconds = Math.floor(Date.now() / 1000);
-        try {
-            const history = await getMonitorHistory(req.params.monitorId, {
-                startSeconds: endSeconds - rangeSeconds,
-                endSeconds,
-                stepSeconds
-            });
-            return res.status(200).json(history);
-        } catch (e) {
-            console.error(e);
-            return res.status(502).json({ error: "Monitoring data is unavailable right now." });
-        }
+        return helper.monitorHistoryHelper(req, res);
     });
 
 router
