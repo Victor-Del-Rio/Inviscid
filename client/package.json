@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+<<<<<<< HEAD
     "preview": "vite preview",
     "seed:monitoring": "node --env-file-if-exists=.env scripts/seedMonitoringDB.js",
     "monitoring:sync": "node --env-file-if-exists=.env scripts/runMonitoringSync.js",
@@ -15,15 +16,17 @@
     "test:incidents": "node --test tests/monitoring/incident.unit.test.js",
     "test:incidents:integration": "node --env-file-if-exists=.env --test tests/monitoring/incident.integration.test.js",
     "monitoring:notifications": "node --env-file-if-exists=.env scripts/runMonitoringNotifications.js"
+=======
+    "preview": "vite preview"
+>>>>>>> main
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "firebase": "^13.4.0",
-    "ipaddr.js": "^2.5.0",
-    "mongodb": "^7.10.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
+    "recharts": "^3.11.3",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
