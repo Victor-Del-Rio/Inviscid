@@ -1,6 +1,7 @@
+
 import { useEffect, useState } from "react";
 
-const MonitorSummary = ({ monitorId, placeholder=undefined }) => {
+const MonitorSummary = ({ orgId, monitorId, isAuthed }) => {
     const [summary, setSummary] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -10,29 +11,23 @@ const MonitorSummary = ({ monitorId, placeholder=undefined }) => {
             try {
                 setLoading(true);
                 setError(null);
-                
-                if (placeholder) {
-                    setSummary(placeholder);
-                    return;
-                }
 
-                const response = await fetch(`/api/monitors/${monitorId}/summary`);
+                const endpoint = isAuthed
+                    ? `/api/orgs/${orgId}/monitors/${monitorId}/summary`
+                    : `/api/public/orgs/${orgId}/monitors/${monitorId}/summary`;
 
-                if (!response.ok) {
-                    throw "Failed to fetch monitor summary";
-                }
+                const response = await fetch(endpoint);
+                if (!response.ok) { throw "Failed to fetch monitor summary"; }
 
                 const data = await response.json();
                 setSummary(data);
             } catch (err) {
                 setError(err);
-            } finally {
-                setLoading(false);
-            }
+            } finally { setLoading(false); }
         };
 
         fetchSummary();
-    }, [monitorId]);
+    }, [orgId, monitorId, isAuthed]);
 
     if (loading) return <p>Loading monitor summary...</p>;
     if (error) return <p>Error: {error}</p>;

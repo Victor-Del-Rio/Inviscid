@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useState, useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 import MonitorChartHistory from "./MonitorChartHistory";
 
-const MonitoryHistory = ({ monitorId, placeholder=undefined }) => {
+const MonitoryHistory = ({ orgId, monitorId, isAuthed }) => {
     const [history, setHistory] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -12,31 +14,24 @@ const MonitoryHistory = ({ monitorId, placeholder=undefined }) => {
                 setLoading(true);
                 setError(null);
 
-                if (placeholder) {
-                    setHistory(placeholder);
-                    return;
-                }
+                const endpoint = isAuthed
+                    ? `/api/orgs/${orgId}/monitors/${monitorId}/history`
+                    : `/api/public/orgs/${orgId}/monitors/${monitorId}/history`;
 
-                const response = await fetch(`/api/monitors/${monitorId}/history`);
-
-                if (!response.ok) {
-                    throw "Failed to fetch monitor history";
-                }
+                const response = await fetch(endpoint);
+                if (!response.ok) { throw "Failed to fetch monitor history"; }
 
                 const data = await response.json();
-                if (!data.points) {
-                    throw `No charting points within response`;
-                }
+                if (!data.points) { throw "No charting points within response"; }
+
                 setHistory(data);
             } catch (err) {
                 setError(err);
-            } finally {
-                setLoading(false);
-            }
+            } finally { setLoading(false); }
         };
 
         fetchHistory();
-    }, [monitorId]);
+    }, [orgId, monitorId, isAuthed]);
 
     if (loading) return <p>Loading monitor history...</p>;
     if (error) return <p>Error: {error}</p>;
