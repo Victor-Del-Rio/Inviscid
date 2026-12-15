@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import { useContext, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import {
@@ -48,12 +48,20 @@ function SignIn() {
     <main>
       <h1>Sign In</h1>
 
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="bg-[#5C0F06] text-[#F78672] rounded-lg border border-[gray] p-3 mx-auto w-[300px]">
+          {error}
+        </p>
+      )}
 
-      <form className="auth-form" onSubmit={handleLogin}>
-        <label>
-          <p>Email</p>
+      <form
+        className="flex flex-col items-center mx-auto w-[300px] gap-[20px] rounded-lg border border-[gray] bg-[#111f3d] p-[20px]"
+        onSubmit={handleLogin}
+      >
+        <label className="flex w-[250px] flex-col font-bold">
+          <span className="mb-[12px] w-[150px] text-left">Email</span>
           <input
+            className="h-[30px] rounded-lg border border-[gray] bg-[#0b1220] p-[5px] text-[gray]"
             name="email"
             id="email"
             type="email"
@@ -61,21 +69,25 @@ function SignIn() {
             required
           />
         </label>
-        <label>
-          <p>Password</p>
+        <label className="flex w-[250px] flex-col font-bold">
+          <span className="mb-[12px] w-[150px] text-left">Password</span>
           <input
+            className="h-[30px] rounded-lg border border-[gray] bg-[#0b1220] p-[5px] text-[gray]"
             name="password"
             type="password"
             placeholder="Password"
             required
           />
         </label>
-        <button className="signin" type="submit">
+        <button
+          className="w-[250px] rounded-lg border border-[gray] bg-[#67e8f9] p-[8px] font-bold text-[#2c2b2b] hover:bg-[#5cd0df]"
+          type="submit"
+        >
           Sign In
         </button>
         <button
           type="button"
-          className="forgotPassword"
+          className="w-[250px] rounded-lg border-none bg-[#111f3d] p-[8px] text-[#67e8f9]"
           onClick={passwordReset}
         >
           Forgot Password?

@@ -18,3 +18,4 @@ export const monitor = getCollectionFn("monitors");
 export const log = getCollectionFn("logs");
 export const incident = getCollectionFn("incidents");
 export const report = getCollectionFn("reports");
+export const invite = getCollectionFn("invites");

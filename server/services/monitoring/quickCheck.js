@@ -1,5 +1,5 @@
 import { validateMonitorUrl } from "./validateMonitorUrl.js";
-import { probeWebsite } from "./blackbox.js";
+import { probePinnedHttp } from "./pinnedHttpProbe.js";
 
 export const quickCheckWebsite = async (input) => {
   let url;
@@ -28,7 +28,7 @@ export const quickCheckWebsite = async (input) => {
     };
   }
 
-  const result = await probeWebsite(url);
+  const result = await probePinnedHttp(url);
 
   let error = null;
 

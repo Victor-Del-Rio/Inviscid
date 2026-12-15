@@ -14,23 +14,26 @@ services:
       - prometheus_data:/prometheus
     restart: unless-stopped
 
-  blackbox:
-    image: quay.io/prometheus/blackbox-exporter:v0.27.0
-    command:
-      - --config.file=/etc/blackbox/blackbox.yml
-    ports:
-      - "127.0.0.1:9115:9115"
-    volumes:
-      - ./monitoring/blackbox:/etc/blackbox:ro
-    restart: unless-stopped
-
   mongodb:
     image: mongo:8.0
     ports:
       - "127.0.0.1:27018:27017"
     volumes:
       - mongodb_data:/data/db
+    networks:
+      - database
     restart: unless-stopped
+
+  vetted-probe:
+    build:
+      context: .
+      dockerfile: monitoring/probe/Dockerfile
+    environment:
+      PROBE_LISTEN_HOST: "0.0.0.0"
+    restart: unless-stopped
+
+networks:
+  database:
 
 volumes:
   prometheus_data:
