@@ -22,6 +22,14 @@ const NavigationAuth = () => {
         </li>
         <li className="rounded-md">
           <NavLink
+            to="/orgs"
+            className="flex rounded-md border border-[gray] bg-[#0f1a2f] p-2 font-bold text-[#67e8f9] no-underline hover:bg-[#243047]"
+          >
+            Search
+          </NavLink>
+        </li>
+        <li className="rounded-md">
+          <NavLink
             to="/dashboard"
             className="flex rounded-md border border-[gray] bg-[#0f1a2f] p-2 font-bold text-[#67e8f9] no-underline hover:bg-[#243047]"
           >
@@ -46,6 +54,14 @@ const NavigationNonAuth = () => {
             className="flex rounded-md border border-[gray] bg-[#0f1a2f] p-2 font-bold text-[#67e8f9] no-underline hover:bg-[#243047]"
           >
             Home
+          </NavLink>
+        </li>
+        <li className="rounded-md">
+          <NavLink
+            to="/orgs"
+            className="flex rounded-md border border-[gray] bg-[#0f1a2f] p-2 font-bold text-[#67e8f9] no-underline hover:bg-[#243047]"
+          >
+            Search
           </NavLink>
         </li>
         <li className="rounded-md">

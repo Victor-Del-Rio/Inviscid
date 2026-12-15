@@ -7,4 +7,5 @@ import { resolve } from "path";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   envDir: resolve(__dirname, "..")
+  server: { proxy: {'/api': 'http://localhost:3000'}}       
 });
