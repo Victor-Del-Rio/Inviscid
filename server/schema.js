@@ -8,7 +8,6 @@ Users
     firebaseUid: String,
     email: String,
     name: String,
-    organizations: [{orgId: ObjectId, role: String}],
     createdAt: ISODate,
 }
 

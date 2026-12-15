@@ -17,5 +17,5 @@ export const organization = getCollectionFn("organizations");
 export const monitor = getCollectionFn("monitors");
 export const log = getCollectionFn("logs");
 export const incident = getCollectionFn("incidents");
-export const alert = getCollectionFn("alerts");
 export const report = getCollectionFn("reports");
+export const invite = getCollectionFn("invites");
