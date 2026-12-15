@@ -8,6 +8,7 @@ import { AuthProvider } from "./context/AuthContext";
 import PrivateRoute from "./components/PrivateRoute";
 import Monitor from "./pages/Monitor"; 
 import Organizations from "./pages/Organizations"; 
+import PublicOrgList from "./pages/PublicOrgList";
 
 function App() {
   return (
@@ -27,7 +28,7 @@ function App() {
           </Route>
 
           <Route path="/orgs/:orgId/monitors/:monitorId" element={<Monitor />} />
-          <Route path="/public" element={<Organizations />} />
+          <Route path="/public" element={<PublicOrgList />} />
         </Routes>
       </div>
     </AuthProvider>
