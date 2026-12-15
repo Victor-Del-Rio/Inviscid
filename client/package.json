@@ -8,7 +8,17 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+<<<<<<< HEAD
+    "preview": "vite preview",
+    "seed:monitoring": "node --env-file-if-exists=.env scripts/seedMonitoringDB.js",
+    "monitoring:sync": "node --env-file-if-exists=.env scripts/runMonitoringSync.js",
+    "monitoring:incidents": "node --env-file-if-exists=.env scripts/runMonitoringIncidents.js",
+    "test:incidents": "node --test tests/monitoring/incident.unit.test.js",
+    "test:incidents:integration": "node --env-file-if-exists=.env --test tests/monitoring/incident.integration.test.js",
+    "monitoring:notifications": "node --env-file-if-exists=.env scripts/runMonitoringNotifications.js"
+=======
     "preview": "vite preview"
+>>>>>>> main
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
