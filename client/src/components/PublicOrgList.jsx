@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 const PublicOrgList = ({ onSelectOrg }) => {
     const [orgList, setOrgList] = useState([]);
+    const [search, setSearch] = useState("");
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(true);
 
@@ -34,6 +35,10 @@ const PublicOrgList = ({ onSelectOrg }) => {
         fetchOrgs();
     }, []);
 
+    const filteredOrgs = orgList.filter((org) =>
+        org.name.toLowerCase().includes(search.trim().toLowerCase())
+    );
+
     if (loading) return <p>Loading public organizations...</p>;
     if (error) return <p>Error: {error}</p>;
     if (orgList.length === 0) return <p>No public organizations available.</p>;
@@ -41,15 +46,27 @@ const PublicOrgList = ({ onSelectOrg }) => {
     return (
         <div>
             <h2>Public Organizations</h2>
-            <ul>
-                {orgList.map((org) => (
-                    <li key={org._id}>
-                        <button onClick={() => onSelectOrg(org)}>
-                            {org.name}
-                        </button>
-                    </li>
-                ))}
-            </ul>
+
+            <input
+                type="text"
+                placeholder="Search organizations..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+            />
+
+            {filteredOrgs.length === 0 ? (
+                <p>No organizations match your search.</p>
+            ) : (
+                <ul>
+                    {filteredOrgs.map((org) => (
+                        <li key={org._id}>
+                            <button onClick={() => onSelectOrg(org)}>
+                                {org.name}
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
         </div>
     );
 };
