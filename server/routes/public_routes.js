@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { requirePublicOrg } from '../middleware/publicSecurity.js';
 import { requireOrgMonitor } from '../middleware/monitorSecurity.js';
-import * as orgData from '../data/orgData.js';
+import * as orgData from '../data/organizations.js';
 import * as monitorData from '../data/monitorData.js';
 import * as helper from '../helpers.js';
 

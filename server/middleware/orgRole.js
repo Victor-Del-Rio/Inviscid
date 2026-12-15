@@ -1,4 +1,4 @@
-import * as orgData from '../data/orgData.js';
+import * as orgData from '../data/organizations.js';
 import { ObjectId } from 'mongodb';
 
 export const rankings = {

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
 import { ObjectId } from 'mongodb';
-import * as inviteData from '../data/inviteData.js';
+import * as inviteData from '../data/invites.js';
 import * as helper from '../helpers.js';
 
 const router = Router();

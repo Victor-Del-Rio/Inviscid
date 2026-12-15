@@ -6,9 +6,9 @@ import { ObjectId } from 'mongodb';
 import { parseDiscordWebhookUrl } from '../services/monitoring/discordDelivery.js';
 import validator from 'validator';
 import * as helper from '../helpers.js';
-import * as orgData from '../data/orgData.js';
+import * as orgData from '../data/organizations.js';
 import * as monitorData from '../data/monitorData.js';
-import * as inviteData from '../data/inviteData.js';
+import * as inviteData from '../data/invites.js';
 
 const router = Router();
 
