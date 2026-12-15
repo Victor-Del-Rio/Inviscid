@@ -32,3 +32,4 @@ dist-ssr
 
 # mongo
 /server/config/settings.js
+settings.js
