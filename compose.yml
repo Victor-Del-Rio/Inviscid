@@ -1,0 +1,40 @@
+name: inviscid-monitoring
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+      - prometheus_data:/prometheus
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:8.0
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - database
+    restart: unless-stopped
+
+  vetted-probe:
+    build:
+      context: .
+      dockerfile: monitoring/probe/Dockerfile
+    environment:
+      PROBE_LISTEN_HOST: "0.0.0.0"
+    restart: unless-stopped
+
+networks:
+  database:
+
+volumes:
+  prometheus_data:
+  mongodb_data:

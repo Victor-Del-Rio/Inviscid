@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Generated monitoring targets
+/monitoring/prometheus/targets/*.json
+/monitoring/prometheus/targets/*.tmp
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -25,3 +29,7 @@ dist-ssr
 
 .env
 .env.*
+
+# mongo
+/server/config/settings.js
+settings.js
