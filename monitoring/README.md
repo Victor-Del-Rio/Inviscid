@@ -11,10 +11,10 @@ npm run monitoring:sync
 
 The enabled seed monitor is `000000000000000000000001`. Prometheus scrapes the vetted probe every 30 seconds for enabled monitors from the `local` region and retains seven days of metrics. Target sync updates the generated list without restarting Prometheus.
 
-| Optional root `.env` setting | Local default |
-| --- | --- |
-| `MONGODB_URI` | `mongodb://127.0.0.1:27018` |
-| `PROMETHEUS_URL` | `http://127.0.0.1:9090` |
+| Optional root `.env` setting | Local default               |
+| ---------------------------- | --------------------------- |
+| `MONGODB_URI`                | `mongodb://127.0.0.1:27018` |
+| `PROMETHEUS_URL`             | `http://127.0.0.1:9090`     |
 
 ## Incidents and Discord
 
@@ -28,14 +28,14 @@ Stop the running commands with Ctrl+C, then run `docker compose stop` to preserv
 
 Import these functions from `server/services/monitoring/`. Saved-monitor IDs are MongoDB ObjectIds converted to strings.
 
-| Module | Function |
-| --- | --- |
-| `quickCheck.js` | `quickCheckWebsite(url)` runs a one-time probe. A target failure returns `success: false`. Invalid input and service errors throw. |
-| `monitoringService.js` | `getMonitorRegions(id)` returns status, last check time, and latency. |
-| `monitorHistory.js` | `getMonitorHistory(id, options)` returns chart snapshots. Use whole Unix seconds, a window of at most seven days, and a step of at least 30 seconds with at most 2,000 points. |
-| `monitorSummary.js` | `getMonitorSummary(id, { window })` returns current status and sample-based uptime for `1h`, `24h`, or `7d`. |
-| `incidentQueries.js` | `listMonitorIncidents(id, options)` returns a cursor-paginated list. `getMonitorIncident(id, incidentId)` returns details or `null`. |
-| `monitorTargetSync.js` | `syncMonitorTargets()` refreshes targets after a monitor changes. A sync error leaves the last target list in place. |
+| Module                 | Function                                                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `quickCheck.js`        | `quickCheckWebsite(url)` runs a one-time probe. A target failure returns `success: false`. Invalid input and service errors throw.                                             |
+| `monitoringService.js` | `getMonitorRegions(id)` returns status, last check time, and latency.                                                                                                          |
+| `monitorHistory.js`    | `getMonitorHistory(id, options)` returns chart snapshots. Use whole Unix seconds, a window of at most seven days, and a step of at least 30 seconds with at most 2,000 points. |
+| `monitorSummary.js`    | `getMonitorSummary(id, { window })` returns current status and sample-based uptime for `1h`, `24h`, or `7d`.                                                                   |
+| `incidentQueries.js`   | `listMonitorIncidents(id, options)` returns a cursor-paginated list. `getMonitorIncident(id, incidentId)` returns details or `null`.                                           |
+| `monitorTargetSync.js` | `syncMonitorTargets()` refreshes targets after a monitor changes. A sync error leaves the last target list in place.                                                           |
 
 Timestamps are UTC and latency is in milliseconds through receipt of the HTTP response headers. Missing observations return `null`. Plot history by `evaluatedAt` and use `checkedAt` for the probe timestamp.
 
@@ -132,3 +132,12 @@ Incident lists use the same incident objects inside { monitorId, incidents, next
 These services use the development schema and local region. Routes must enforce monitor ownership. The quick-check route and recurring scrape endpoint are limited to example.com for this demo. Probes dial a validated IPv4 address and stop at redirects. Before opening checks to arbitrary targets, enforce network egress restrictions and add public-route rate and concurrency limits.
 
 Run `npm run test:incidents` for unit tests and `npm run test:incidents:integration` with MongoDB running.
+
+`getAllOrgIncidents(orgId, monitorIds, { status, limit })` takes monitor ID strings from the authenticated org route. It returns incidents newest first, using the same incident objects shown above. `status` optionally filters to `open` or `resolved`. `limit` defaults to 20 and applies across the org.
+
+```json
+{
+  "orgId": "000000000000000000000001",
+  "incidents": []
+}
+```
