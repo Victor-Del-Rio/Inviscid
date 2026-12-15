@@ -21,12 +21,12 @@ function App() {
           <Route path="/signin" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />
 
-          <Route path="/dashboard" element={<PrivateRoute />}>
+          <Route element={<PrivateRoute />}>
             <Route path="/dashboard" element={<HomeDashboard />} />
+            <Route path="/orgs" element={<Organizations />} />
           </Route>
 
-          <Route path="/monitor/:id" element={<Monitor />} />
-          <Route path="/orgs" element={<Organizations />} />
+          <Route path="/orgs/:orgId/monitors/:monitorId" element={<Monitor />} />
         </Routes>
       </div>
     </AuthProvider>
