@@ -5,16 +5,16 @@ import MonitoryHistory from "../components/MonitoryHistory";
 import MonitorRegion from "../components/MonitorRegion";
 import MonitorSummary from "../components/MonitorSummary";
 
-const Monitor = () => {
+const Monitor = ({ isPublicFacing = false }) => {
     const { currentUser } = useContext(AuthContext);
     const { orgId, monitorId } = useParams();
     const isAuthed = Boolean(currentUser);
 
     return (
         <>
-            {currentUser && <MonitorRegion monitorId={monitorId} orgId={orgId} />}
-            <MonitorSummary monitorId={monitorId} orgId={orgId} isAuthed={isAuthed} />
-            <MonitoryHistory monitorId={monitorId} orgId={orgId} isAuthed={isAuthed} />
+            {(currentUser && !isPublicFacing) && <MonitorRegion monitorId={monitorId} orgId={orgId} />}
+            <MonitorSummary monitorId={monitorId} orgId={orgId} isAuthed={isAuthed} isPublicFacing={isPublicFacing} />
+            <MonitoryHistory monitorId={monitorId} orgId={orgId} isAuthed={isAuthed} isPublicFacing={isPublicFacing} />
         </>
     );
 };
