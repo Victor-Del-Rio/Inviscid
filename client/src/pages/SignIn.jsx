@@ -6,6 +6,7 @@ import { getAuth } from "firebase/auth";
 import {
   doSignInWithEmailAndPassword,
   doPasswordReset,
+  doSignOut
 } from "../firebase/FirebaseFunctions";
 
 function SignIn() {
