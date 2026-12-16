@@ -14,15 +14,11 @@ services:
       - prometheus_data:/prometheus
     restart: unless-stopped
 
-  mongodb:
-    image: mongo:8.0
-    ports:
-      - "127.0.0.1:27018:27017"
-    volumes:
-      - mongodb_data:/data/db
-    networks:
-      - database
-    restart: unless-stopped
+  redis:
+  image: redis:alpine
+  ports:
+    - "127.0.0.1:6379:6379"
+  restart: unless-stopped
 
   vetted-probe:
     build:
@@ -32,9 +28,5 @@ services:
       PROBE_LISTEN_HOST: "0.0.0.0"
     restart: unless-stopped
 
-networks:
-  database:
-
 volumes:
   prometheus_data:
-  mongodb_data:
