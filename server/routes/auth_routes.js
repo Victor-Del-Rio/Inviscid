@@ -91,6 +91,40 @@ router
         }
         return helper.sendResult(res, updateUser, 200);
     })
+    .delete(requireAuth, async (req, res) => {
+        const userId = req.user.uid;
+
+        const userOrgs = await orgData.getUserOrgs(userId);
+        if (userOrgs.error) {
+            return helper.sendResult(res, userOrgs, 200);
+        }
+        if (userOrgs.data.some((org) => !org.personal && org.role === 'owner')) {
+            return res.status(400).json({ error: "You must delete all orgs you own (excluding personal org) before you delete your account." });
+        }
+        for (let org of userOrgs.data) {
+            let deletedOrg;
+            if (org.personal) {
+                deletedOrg = await orgData.deleteOrg(org._id);
+            } else {
+                deletedOrg = await orgData.deleteMember(org._id, userId);
+            }
+
+            if (deletedOrg.error) {
+                return helper.sendResult(res, deletedOrg, 200);
+            }
+        }
+
+        const deleteUser = await userData.deleteUser(userId);
+        if (deleteUser.error && deleteUser.status !== 404) {
+            return helper.sendResult(res, deleteUser, 200);
+        }
+
+        await auth.deleteUser(userId);
+        await helper.syncTargetsHelper();
+
+        res.clearCookie('session', options);
+        return res.status(200).json({ message: 'Account deleted successfully' });
+    })
 
 router.route('/logout').post(async (req, res) => {
     res.clearCookie('session', options);
