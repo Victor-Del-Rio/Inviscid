@@ -1,6 +1,5 @@
 import {Router} from 'express';
 const router = Router();
-// import * as help from '../helpers.js';
 import { auth } from '../config/firebase.js';
 import { requireAuth } from '../middleware/auth.js';
 import * as orgData from '../data/organizations.js';

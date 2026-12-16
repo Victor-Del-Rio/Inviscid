@@ -5,7 +5,7 @@ import { syncMonitorTargets } from '../services/monitoring/monitorTargetSync.js'
 import { ObjectId } from 'mongodb';
 import { parseDiscordWebhookUrl } from '../services/monitoring/discordDelivery.js';
 import validator from 'validator';
-import * as helper from '../helpers.js';
+import * as helper from '../utils/helpers.js';
 import * as orgData from '../data/organizations.js';
 import * as monitorData from '../data/monitorData.js';
 import * as inviteData from '../data/invites.js';

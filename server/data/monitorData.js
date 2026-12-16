@@ -1,6 +1,6 @@
 import { ObjectId, ReturnDocument } from 'mongodb';
 import { monitor } from '../config/mongoCollections.js';
-import * as helper from '../helpers.js';
+import * as helper from '../utils/helpers.js';
 
 export const createMonitor = async (
     orgId,

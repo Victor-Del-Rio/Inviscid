@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
 import { requireMember, requireAdmin } from '../middleware/orgRole.js';
 import { requireOrgMonitor } from '../middleware/monitorSecurity.js';
-import * as helper from '../helpers.js';
+import * as helper from '../utils/helpers.js';
 import * as monitorData from '../data/monitorData.js';
 import { validateMonitorUrl } from '../services/monitoring/validateMonitorUrl.js';
 import { getMonitorRegions } from '../services/monitoring/monitoringService.js';
