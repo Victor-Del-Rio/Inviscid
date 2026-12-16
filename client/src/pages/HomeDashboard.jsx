@@ -135,7 +135,7 @@ function HomeDashboard() {
         <main>
             <h1>Welcome, {currentUser.displayName}</h1>
             <p>Email: {currentUser.email}</p>
-
+            
             <CreateOrganization
                 onCreate={createOrg}
                 disabled={orgActionLoading}

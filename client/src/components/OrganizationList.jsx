@@ -1,3 +1,4 @@
+import GetWeekReport from "./GetWeekReport";
 
 const OrganizationList = ({ orgList, onDelete, disabled }) => {
     return (
@@ -31,6 +32,7 @@ const OrganizationList = ({ orgList, onDelete, disabled }) => {
                             </ul>
                         )}
 
+                        {<GetWeekReport orgId={org._id} />}
                         {org.personal === false && org.role === "owner" && (
                             <button
                                 onClick={() => onDelete(org)}
