@@ -3,8 +3,8 @@ import { useContext, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import CreateOrganization from "../components/CreateOrganization";
-import Notifications from "../components/Notifications";
 import OrganizationList from "../components/OrganizationList";
+import InviteNotifications from "../components/InviteNotifications";
 
 function HomeDashboard() {
     const { currentUser } = useContext(AuthContext);
@@ -15,12 +15,21 @@ function HomeDashboard() {
     const [loading, setLoading] = useState(true);
     const [orgActionLoading, setOrgActionLoading] = useState(false);
     const [refresh, setRefresh] = useState(0);
+    const [inviteLoading, setInviteLoading] = useState(false);
 
     useEffect(() => {
+        if (!currentUser) {
+            setOrgList([]);
+            setNotifications([]);
+            setLoading(false);
+            return;
+        }
         const fetchDashboard = async () => {
             try {
                 setLoading(true);
                 setError(null);
+                setOrgList([]);
+                setNotifications([]);
 
                 const orgResponse = await fetch("/api/orgs", { credentials: "include" });
                 if (!orgResponse.ok) { throw "Failed to fetch organizations"; }
@@ -127,6 +136,25 @@ function HomeDashboard() {
         } finally { setOrgActionLoading(false); }
     };
 
+    const respondToInvite = async (inviteId, action) => {
+        setActionError(null);
+        setInviteLoading(true);
+
+        try {
+            const response = await fetch(`/api/invites/${inviteId}/${action}`, {
+                method: "POST",
+                credentials: "include"
+            });
+
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) { throw data.error || `Failed to ${action} invitation`; }
+
+            setRefresh((prev) => prev + 1);
+        } catch (err) {
+            setActionError(err);
+        } finally { setInviteLoading(false); }
+    };
+
     if (!currentUser) { return <Navigate to="/signin" replace={true} />; }
     if (loading) return <p>Loading dashboard...</p>;
     if (error) return <p>Error: {error}</p>;
@@ -135,25 +163,20 @@ function HomeDashboard() {
         <main>
             <h1>Welcome, {currentUser.displayName}</h1>
             <p>Email: {currentUser.email}</p>
-
+            
             <CreateOrganization
                 onCreate={createOrg}
-                disabled={orgActionLoading}
-            />
-
+                disabled={orgActionLoading} />
             {actionError && <p>Error: {actionError}</p>}
-
-            <Notifications notifications={notifications} />
-
+            <InviteNotifications
+                notifications={notifications}
+                onAccept={(invite) => respondToInvite(invite._id, "accept")}
+                onDecline={(invite) => respondToInvite(invite._id, "decline")}
+                disabled={inviteLoading} />
             <OrganizationList
                 orgList={orgList}
                 onDelete={deleteOrg}
-                disabled={orgActionLoading}
-            />
-
-            <button disabled>
-                Accounts (Coming Soon)
-            </button>
+                disabled={orgActionLoading} />
         </main>
     );
 }

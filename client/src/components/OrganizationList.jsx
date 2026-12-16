@@ -1,6 +1,6 @@
-import IncidentList from './IncidentList.jsx';
+import GetWeekReport from "./GetWeekReport";
 
-function OrganizationList({ orgList, onDelete, disabled }) {
+const OrganizationList = ({ orgList, onDelete, disabled }) => {
     return (
         <div>
             <h2>Your Organizations</h2>
@@ -10,7 +10,7 @@ function OrganizationList({ orgList, onDelete, disabled }) {
             ) : (
                 orgList.map((org) => (
                     <section key={org._id}>
-                        <h3>{org.name}</h3>
+                        <h3><a href={`/org/${org._id}`}>{org.name}</a></h3>
 
                         {org.monitors.length === 0 ? (
                             <p>No monitors in this organization.</p>
@@ -32,8 +32,7 @@ function OrganizationList({ orgList, onDelete, disabled }) {
                             </ul>
                         )}
 
-                        <IncidentList orgId={org._id} />
-
+                        {<GetWeekReport orgId={org._id} />}
                         {org.personal === false && org.role === "owner" && (
                             <button
                                 onClick={() => onDelete(org)}

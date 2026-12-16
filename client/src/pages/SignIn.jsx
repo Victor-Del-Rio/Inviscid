@@ -6,6 +6,7 @@ import { getAuth } from "firebase/auth";
 import {
   doSignInWithEmailAndPassword,
   doPasswordReset,
+  doSignOut
 } from "../firebase/FirebaseFunctions";
 
 function SignIn() {
@@ -68,6 +69,7 @@ function SignIn() {
       setSessionCreated(true);
     } catch (error) {
       console.error("Login/session error:", error);
+      await doSignOut();
       setError("Either your email or password was incorrect.");
     }
   };
