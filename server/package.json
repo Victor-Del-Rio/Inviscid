@@ -7,10 +7,10 @@
   "type": "module",
   "main": "app.js",
   "scripts": {
-    "start": "node --env-file=.env app.js",
-    "dev": "node --watch --env-file=.env app.js",
-    "seed": "node data/seed.js",
-    "report:weekly": "node --env-file-if-exists=../.env scripts/generateWeeklyReport.js"
+    "start": "node --env-file-if-exists=../.env --env-file-if-exists=.env app.js",
+    "dev": "node --watch --env-file-if-exists=../.env --env-file=.env app.js",
+    "seed": "node --env-file-if-exists=.env data/seed.js",
+    "report:weekly": "node --env-file-if-exists=../.env --env-file-if-exists=.env scripts/generateWeeklyReport.js"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

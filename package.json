@@ -4,12 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "seed:monitoring": "node --env-file-if-exists=.env scripts/seedMonitoringDB.js",
-    "monitoring:sync": "node --env-file-if-exists=.env scripts/runMonitoringSync.js",
-    "monitoring:incidents": "node --env-file-if-exists=.env scripts/runMonitoringIncidents.js",
-    "monitoring:notifications": "node --env-file-if-exists=.env scripts/runMonitoringNotifications.js",
+    "seed:monitoring": "node --env-file-if-exists=.env --env-file-if-exists=server/.env scripts/seedMonitoringDB.js",
+    "monitoring:sync": "node --env-file-if-exists=.env --env-file-if-exists=server/.env scripts/runMonitoringSync.js",
+    "monitoring:incidents": "node --env-file-if-exists=.env --env-file-if-exists=server/.env scripts/runMonitoringIncidents.js",
+    "monitoring:notifications": "node --env-file-if-exists=.env --env-file-if-exists=server/.env scripts/runMonitoringNotifications.js",
     "test:incidents": "node --test tests/monitoring/incident.unit.test.js",
-    "test:incidents:integration": "node --env-file-if-exists=.env --test tests/monitoring/incident.integration.test.js"
+    "test:incidents:integration": "node --env-file-if-exists=.env --env-file-if-exists=server/.env --test tests/monitoring/incident.integration.test.js"
   },
   "dependencies": {
     "mongodb": "^7.10.0",
