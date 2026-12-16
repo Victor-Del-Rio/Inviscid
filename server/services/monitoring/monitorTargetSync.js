@@ -1,7 +1,5 @@
 import { MongoClient, ObjectId } from "mongodb";
 import { syncMonitorRecords } from "./targetSync.js";
-import { validateMonitorUrl } from "./validateMonitorUrl.js";
-
 import { mongoUri, mongoDatabaseName } from "../../config/mongoSettings.js";
 
 let pendingSync = Promise.resolve();
@@ -42,14 +40,9 @@ export const syncMonitorTargets = () => {
           }
         }
 
-        const url =
-          document.enabled === true
-            ? await validateMonitorUrl(document.url)
-            : document.url;
-
         monitors.push({
           monitorId: document._id.toHexString(),
-          url,
+          url: document.url,
           enabled: document.enabled,
         });
       }
