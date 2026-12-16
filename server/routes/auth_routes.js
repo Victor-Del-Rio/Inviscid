@@ -3,6 +3,8 @@ const router = Router();
 import { auth } from '../config/firebase.js';
 import { requireAuth } from '../middleware/auth.js';
 import * as orgData from '../data/organizations.js';
+import * as userData from '../data/users.js';
+import * as helper from '../utils/helpers.js';
 
 const expiresIn = 60*60*24*7*1000;
 
@@ -40,15 +42,55 @@ router.route('/session').post(async (req, res) => {
         return res.status(gpo.status ?? 500).json({error: gpo.error});
     }
 
+    try {
+        const existingUser = await userData.getUserById(decodedIdToken.uid);
+        if (existingUser.status === 404) {
+            const firebaseUser = await auth.getUser(decodedIdToken.uid);
+            const name = helper.isValidName(firebaseUser.displayName) ? firebaseUser.displayName : 'User';
+            const createUser = await userData.createUser(decodedIdToken.uid, decodedIdToken.email, name);
+            if (createUser.error) {
+                console.error('Could not create user:', createUser.error);
+            }
+        }
+    } catch (e) {
+        console.error('Could not create user:', e);
+    }
+
     const sessionCookie = await auth.createSessionCookie(idToken, {expiresIn});
 
     res.cookie('session', sessionCookie, options);
     return res.status(200).json({ status: 'success' });
 });
 
-router.get('/me', requireAuth, async (req, res) => {
-    return res.status(200).json({ user: req.user });
-});
+router
+    .route('/me')
+    .get(requireAuth, async (req, res) => {
+        const getUser = await userData.getUserById(req.user.uid);
+        const returnObj = {
+            user: req.user
+        };
+
+        if (getUser.error) {
+            console.error("Could not fetch the user:", getUser.error);
+        } else if (getUser.data) {
+            returnObj['name'] = getUser.data.name;
+            returnObj['createdAt'] = getUser.data.createdAt;
+        }
+        return res.status(200).json(returnObj);
+    })
+    .patch(requireAuth, async (req, res) => {
+        let name = req.body?.name;
+        if (!helper.isValidName(name)) {
+            return res.status(400).json({ error: "Name supplied must be 1-50 characters in length and can only contain letters, numbers, spaces, and the following special character symbols: -_'&." });
+        }
+        name = name.trim();
+
+        const updateUser = await userData.updateUser(req.user.uid, { name });
+        if (!updateUser.error) {
+            await auth.updateUser(req.user.uid, { displayName: updateUser.data.name });
+        }
+        return helper.sendResult(res, updateUser, 200);
+    })
 
 router.route('/logout').post(async (req, res) => {
     res.clearCookie('session', options);
