@@ -1,3 +1,4 @@
+import IncidentList from './IncidentList.jsx';
 
 function OrganizationList({ orgList, onDelete, disabled }) {
     return (
@@ -30,6 +31,8 @@ function OrganizationList({ orgList, onDelete, disabled }) {
                                 ))}
                             </ul>
                         )}
+
+                        <IncidentList orgId={org._id} />
 
                         {org.personal === false && org.role === "owner" && (
                             <button
