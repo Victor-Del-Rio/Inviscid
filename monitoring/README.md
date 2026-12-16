@@ -86,7 +86,7 @@ Wait for target sync and a successful scrape of the seeded `example.com` monitor
 npm --prefix server run report:weekly -- 660000000000000000000001
 ```
 
-The command prints the PDF path under `report-output/` and replaces the previous file for that org. The PDF covers a rolling seven-day UTC window and includes uptime over recorded probes, mean probe time, sample counts, and overlapping incidents from the monitoring store. Seeded app incident examples are separate from monitoring incidents. A monitor with no recorded probes shows **No data**.
+The command prints the PDF path under `report-output/` and replaces the previous file for that org. The PDF covers a rolling seven-day UTC window and includes uptime over recorded probes, mean probe time, sample counts, first and last sample times, and downtime within the period for overlapping monitoring incidents. Seeded app incident examples are separate from monitoring incidents. A monitor with no recorded probes shows **No data**.
 
 ## Backend entry points
 
