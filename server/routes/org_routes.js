@@ -9,6 +9,7 @@ import * as helper from '../helpers.js';
 import * as orgData from '../data/organizations.js';
 import * as monitorData from '../data/monitorData.js';
 import * as inviteData from '../data/invites.js';
+import * as incidentQueries from '../services/monitoring/incidentQueries.js';
 
 const router = Router();
 
@@ -248,13 +249,12 @@ router
         }
 
         let monitorsUnderOrg = await monitorData.getOrgMonitors(req.params.orgId);
-        if (monitorsUnderOrg.error || monitorsUnderOrg.data.length === 0) {
+        if (monitorsUnderOrg.error) {
             return helper.sendResult(res, monitorsUnderOrg, 200);
         }
         monitorsUnderOrg = monitorsUnderOrg.data.map((monitor) => monitor._id.toString());
         try {
-            // TODO
-            const getAllOrgIncidents = await someFile.getAllOrgIncidents(req.params.orgId, monitorsUnderOrg, {
+            const getAllOrgIncidents = await incidentQueries.getAllOrgIncidents(req.params.orgId, monitorsUnderOrg, {
                 status,
                 limit
             });
