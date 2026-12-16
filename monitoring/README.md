@@ -24,6 +24,33 @@ Set `DISCORD_WEBHOOK_URL` in the root `.env` and run `npm run monitoring:notific
 
 Stop the running commands with Ctrl+C, then run `docker compose stop` to preserve data.
 
+## Weekly PDF report
+
+Run this from the repo root with Node 24. Create the ignored `server/config/settings.js` if it is missing. For the local demo, use the database that target sync reads.
+
+```js
+export const dbSettings = {
+  serverUrl: "mongodb://127.0.0.1:27018",
+  dbName: "inviscid_monitoring_dev",
+};
+```
+
+```bash
+npm ci
+npm ci --prefix server
+docker compose up -d --build
+npm --prefix server run seed
+npm run monitoring:sync
+```
+
+Wait for target sync and a successful scrape of the seeded `example.com` monitor (ID `670000000000000000000001`). Then generate Org1's report from a second terminal at the repo root:
+
+```bash
+npm --prefix server run report:weekly -- 660000000000000000000001
+```
+
+The command prints the PDF path under `report-output/` and replaces the previous file for that org. The PDF covers a rolling seven-day UTC window and includes uptime over recorded probes, mean probe time, sample counts, and overlapping incidents from the monitoring store. Seeded app incident examples are separate from monitoring incidents. A monitor with no recorded probes shows **No data**.
+
 ## Backend entry points
 
 Import these functions from `server/services/monitoring/`. Saved-monitor IDs are MongoDB ObjectIds converted to strings.
