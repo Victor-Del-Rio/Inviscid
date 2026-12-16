@@ -14,6 +14,7 @@ const MonitoryHistory = ({ orgId, monitorId, isAuthed }) => {
                 setLoading(true);
                 setError(null);
 
+                console.log(`Is user authed?: ${isAuthed}`)
                 const endpoint = isAuthed
                     ? `/api/orgs/${orgId}/monitors/${monitorId}/history`
                     : `/api/public/orgs/${orgId}/monitors/${monitorId}/history`;

@@ -1,6 +1,8 @@
 import { useContext, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
+import { getAuth } from "firebase/auth";
+
 import {
   doSignInWithEmailAndPassword,
   doPasswordReset,
@@ -9,6 +11,8 @@ import {
 function SignIn() {
   const { currentUser } = useContext(AuthContext);
   const [error, setError] = useState("");
+  const [sessionCreated, setSessionCreated] = useState(false);
+
   const handleLogin = async (event) => {
     event.preventDefault();
     setError("");
@@ -17,7 +21,26 @@ function SignIn() {
 
     try {
       await doSignInWithEmailAndPassword(email.value, password.value);
+
+      // The following is expected by the backend but didn't originally happen.
+      const user = getAuth().currentUser;
+      if (!user) { throw "Unable to retrieve Firebase user"; }
+
+      const idToken = await user.getIdToken();
+
+      const response = await fetch("/api/auth/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ idToken })
+      });
+
+      const data = await response.json();
+      console.log("Session response:", response.status, data);
+      if (!response.ok) { throw data.error || "Failed to create backend session"; }
+      setSessionCreated(true);
     } catch (error) {
+      console.error("Login/session error:", error);
       setError("Either your email or password was incorrect.");
     }
   };
@@ -41,7 +64,7 @@ function SignIn() {
       );
     }
   };
-  if (currentUser) {
+  if (currentUser && sessionCreated) {
     return <Navigate to="/dashboard" />;
   }
   return (
