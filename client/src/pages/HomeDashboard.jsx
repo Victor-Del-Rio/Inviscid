@@ -150,10 +150,6 @@ function HomeDashboard() {
                 onDelete={deleteOrg}
                 disabled={orgActionLoading}
             />
-
-            <button disabled>
-                Accounts (Coming Soon)
-            </button>
         </main>
     );
 }
