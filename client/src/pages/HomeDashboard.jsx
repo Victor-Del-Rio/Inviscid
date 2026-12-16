@@ -3,8 +3,8 @@ import { useContext, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import CreateOrganization from "../components/CreateOrganization";
-import Notifications from "../components/Notifications";
 import OrganizationList from "../components/OrganizationList";
+import InviteNotifications from "../components/InviteNotifications";
 
 function HomeDashboard() {
     const { currentUser } = useContext(AuthContext);
@@ -143,7 +143,7 @@ function HomeDashboard() {
 
             {actionError && <p>Error: {actionError}</p>}
 
-            <Notifications notifications={notifications} />
+            <InviteNotifications notifications={notifications} />
 
             <OrganizationList
                 orgList={orgList}

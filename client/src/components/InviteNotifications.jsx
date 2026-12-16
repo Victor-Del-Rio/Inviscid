@@ -1,13 +1,13 @@
 
 import { useState } from "react";
 
-function Notifications({ notifications }) {
+function InviteNotifications({ notifications }) {
     const [showNotifications, setShowNotifications] = useState(false);
 
     return (
         <div>
             <button onClick={() => setShowNotifications(!showNotifications)}>
-                Notifications ({notifications.length})
+                Invite Notifications ({notifications.length})
             </button>
 
             {showNotifications && (
@@ -31,4 +31,4 @@ function Notifications({ notifications }) {
     );
 }
 
-export default Notifications;
+export default InviteNotifications;
