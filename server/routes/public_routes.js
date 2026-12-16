@@ -3,7 +3,7 @@ import { requirePublicOrg } from '../middleware/publicSecurity.js';
 import { requireOrgMonitor } from '../middleware/monitorSecurity.js';
 import * as orgData from '../data/organizations.js';
 import * as monitorData from '../data/monitorData.js';
-import * as helper from '../helpers.js';
+import * as helper from '../utils/helpers.js';
 
 const router = Router();
 

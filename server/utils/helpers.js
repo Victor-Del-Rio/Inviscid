@@ -1,6 +1,9 @@
 import { syncMonitorTargets } from "../services/monitoring/monitorTargetSync.js";
 import { getMonitorSummary } from "../services/monitoring/monitorSummary.js";
 import { getMonitorHistory } from "../services/monitoring/monitorHistory.js";
+import { ObjectId } from 'mongodb';
+import validator from 'validator';
+
 
 export const timeOptions = ["1h", "24h", "7d"];
 
@@ -84,3 +87,38 @@ export const isInList = (
 ) => {
   return list.some((element) => element._id.toString() === item._id.toString());
 };
+
+export const validateId = (id) => {
+    if (!id || typeof id !== "string" || !id.trim() || !ObjectId.isValid(id.trim())) {
+        return false;
+    }
+    return true;
+}
+
+export const isValidName = (
+    name
+) => {
+    if (!name || typeof name !== "string" || !name.trim() || name.trim().length > 50 || !validator.isAlphanumeric(name.trim(), 'en-US', { ignore: " -_'&." })) {
+        return false;
+    }
+    return true;
+}
+
+const SLACK_WEBHOOK_REGEX = /^\/services\/T[A-Z0-9]+\/B[A-Z0-9]+\/[a-zA-Z0-9]+$/;
+
+export const isValidSlackWebhook = (
+    input
+) => {
+  try {
+    const url = new URL(input);
+    if (url.protocol !== "https:") return false;
+
+    if (url.hostname === "hooks.slack.com" || url.hostname === "hooks.gov-slack.com") {
+      return SLACK_WEBHOOK_REGEX.test(url.pathname);
+    }
+
+    return false;
+  } catch {
+    return false;
+  }
+}
