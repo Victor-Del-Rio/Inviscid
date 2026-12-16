@@ -24,7 +24,9 @@ function SignIn() {
 
       // The following is expected by the backend but didn't originally happen.
       const user = getAuth().currentUser;
-      if (!user) { throw "Unable to retrieve Firebase user"; }
+      if (!user) {
+        throw "Unable to retrieve Firebase user";
+      }
 
       const idToken = await user.getIdToken();
 
@@ -32,12 +34,14 @@ function SignIn() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ idToken })
+        body: JSON.stringify({ idToken }),
       });
 
       const data = await response.json();
       console.log("Session response:", response.status, data);
-      if (!response.ok) { throw data.error || "Failed to create backend session"; }
+      if (!response.ok) {
+        throw data.error || "Failed to create backend session";
+      }
       setSessionCreated(true);
     } catch (error) {
       console.error("Login/session error:", error);
