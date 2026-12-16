@@ -1,18 +1,23 @@
 import { quickCheckWebsite } from "./quickCheck.js";
+import { validateMonitorUrl } from "./validateMonitorUrl.js";
 
 export const handleQuickCheck = async (req, res) => {
   const input = req.body?.url;
 
   if (
-    typeof input !== "string" ||
-    !["https://example.com", "https://example.com/"].includes(input.trim())
+    typeof input !== "string" || !input.trim()
   ) {
     return res.status(400).json({
-      error: {
-        code: "INVALID_URL",
-        message: "The local demo accepts https://example.com only.",
-      },
+      error: "URL must be supplied."
     });
+  }
+
+  try {
+    await validateMonitorUrl(input.trim());
+  } catch (e) {
+    if (e.code !== "TARGET_DNS_FAILURE") {
+      return res.status(400).json({ error: e.message });
+    }
   }
 
   let result;
@@ -21,10 +26,7 @@ export const handleQuickCheck = async (req, res) => {
     result = await quickCheckWebsite(input.trim());
   } catch {
     return res.status(502).json({
-      error: {
-        code: "QUICK_CHECK_UNAVAILABLE",
-        message: "Unable to run the website check right now.",
-      },
+      error: "Unable to check that website right now."
     });
   }
 
