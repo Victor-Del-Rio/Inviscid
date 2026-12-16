@@ -35,3 +35,4 @@ serviceAccountKey.json
 # mongo
 /server/config/settings.js
 settings.js
+/report-output/
