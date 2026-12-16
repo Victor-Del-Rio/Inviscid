@@ -10,9 +10,8 @@ import {
 } from "../firebase/FirebaseFunctions";
 
 function SignIn() {
-  const { currentUser } = useContext(AuthContext);
+  const { currentUser, confirmSession } = useContext(AuthContext);
   const [error, setError] = useState("");
-  const [sessionCreated, setSessionCreated] = useState(false);
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -38,16 +37,19 @@ function SignIn() {
         body: JSON.stringify({ idToken }),
       });
 
-      const data = await response.json();
-      console.log("Session response:", response.status, data);
       if (!response.ok) {
-        throw data.error || "Failed to create backend session";
+        throw "Failed to create backend session.";
       }
-      setSessionCreated(true);
+
+      await confirmSession(user);
     } catch (error) {
       console.error("Login/session error:", error);
-      await doSignOut();
-      setError("Either your email or password was incorrect.");
+
+      if (error.code === "auth/invalid-credential") {
+        setError("Either your email or password was incorrect.");
+      } else {
+        setError("There was an issue with the server. Please try again.");
+      }
     }
   };
 
@@ -70,8 +72,8 @@ function SignIn() {
       );
     }
   };
-  if (currentUser && sessionCreated) {
-    return <Navigate to="/dashboard" />;
+  if (currentUser) {
+    return <Navigate to="/dashboard" replace={true} />;
   }
   return (
     <main>
