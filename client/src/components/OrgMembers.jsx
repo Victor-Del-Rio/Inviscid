@@ -1,5 +1,12 @@
+
 import { useEffect, useState } from "react";
 import OrgMembersUpd from "./OrgMembersUpd";
+
+const ROLE_RANKINGS = {
+    owner: 3,
+    admin: 2,
+    member: 1
+};
 
 const OrgMembers = ({
     orgId,
@@ -70,17 +77,24 @@ const OrgMembers = ({
         }
     };
 
-    if (loading) return <p>Loading members...</p>;
-    if (error) return <p>Error: {error}</p>;
+    const sortedMembers = [...members].sort(
+        (a, b) => (ROLE_RANKINGS[b.role] || 0) - (ROLE_RANKINGS[a.role] || 0)
+    );
+
+    if (loading) return <p className="text-left text-gray-400">Loading members...</p>;
+    if (error) return <p className="text-left text-[#F78672]">Error: {error}</p>;
 
     return (
-        <div>
-            <h3>Members ({members.length})</h3>
+        <div className="text-left">
+            <h3 className="mb-3 text-xl font-bold text-[#67e8f9]">
+                Members ({members.length})
+            </h3>
+
             {members.length === 0 ? (
-                <p>No members found.</p>
+                <p className="text-gray-400">No members found.</p>
             ) : (
-                <ul>
-                    {members.map((member) => (
+                <ul className="flex flex-col gap-3">
+                    {sortedMembers.map((member) => (
                         <OrgMembersUpd
                             key={member.uid}
                             orgId={orgId}

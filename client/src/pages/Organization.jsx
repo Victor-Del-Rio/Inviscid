@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import NotificationConfig from "../components/NotificationConfig";
@@ -61,9 +62,25 @@ const Organization = () => {
         fetchOrgAndUser();
     }, [orgId]);
 
-    if (loading) return <p>Loading organization...</p>;
-    if (error) return <p>Error: {error}</p>;
-    if (!org) return <p>Organization not found.</p>;
+    if (loading) {
+        return (
+            <p className="mt-[40px] text-center font-bold text-[#67e8f9]">
+                Loading organization...
+            </p>
+        );
+    }
+
+    if (error) {
+        return (
+            <p className="mx-auto mt-[40px] w-[300px] rounded-lg border border-[gray] bg-[#5C0F06] p-3 text-[#F78672]">
+                Error: {error}
+            </p>
+        );
+    }
+
+    if (!org) {
+        return <p className="mt-[40px] text-center">Organization not found.</p>;
+    }
 
     const members = Array.isArray(org.members) ? org.members : [];
     const memberCount = members.length;
@@ -141,56 +158,113 @@ const Organization = () => {
     };
 
     return (
-        <div>
-            <h2>{org.name}</h2>
-            <p>Member Count: {memberCount}</p>
-            <p>Visibility: {org.isPublic ? "Public" : "Private"}</p>
-            <p>Personal Organization: {org.personal ? "Yes" : "No"}</p>
+        <main className="mx-auto flex max-w-[1200px] flex-col gap-[24px] p-[20px]">
+            <header className="flex flex-col gap-[16px] rounded-lg border border-[gray] bg-[#0f1a2f] p-[24px]">
+                <div>
+                    <h1 className="text-3xl font-bold text-[#67e8f9]">
+                        {org.name}
+                    </h1>
+                    <p className="mt-2 text-sm text-gray-400">
+                        Organization Overview
+                    </p>
+                </div>
 
-            <div>
-                {isOwner ? (
-                    !org.personal && (
-                        <button
-                            type="button"
-                            onClick={handleDeleteOrg}
-                            disabled={actionLoading}
-                        >
-                            {actionLoading ? "Deleting..." : "Delete Organization"}
-                        </button>
-                    )
-                ) : (
-                    currentMember && (
-                        <button
-                            type="button"
-                            onClick={handleLeaveOrg}
-                            disabled={actionLoading}
-                        >
-                            {actionLoading ? "Leaving..." : "Leave Organization"}
-                        </button>
-                    )
+                <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-3">
+                    <div className="rounded-lg border border-gray-700 bg-[#0b1220] p-4">
+                        <p className="text-sm text-gray-400">Members</p>
+                        <p className="mt-1 text-2xl font-bold">{memberCount}</p>
+                    </div>
+
+                    <div className="rounded-lg border border-gray-700 bg-[#0b1220] p-4">
+                        <p className="text-sm text-gray-400">Visibility</p>
+                        <p className="mt-1 text-xl font-semibold">
+                            {org.isPublic ? "Public" : "Private"}
+                        </p>
+                    </div>
+
+                    <div className="rounded-lg border border-gray-700 bg-[#0b1220] p-4">
+                        <p className="text-sm text-gray-400">Personal Organization</p>
+                        <p className="mt-1 text-xl font-semibold">
+                            {org.personal ? "Yes" : "No"}
+                        </p>
+                    </div>
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                    {isOwner ? (
+                        !org.personal && (
+                            <button
+                                type="button"
+                                onClick={handleDeleteOrg}
+                                disabled={actionLoading}
+                                className="rounded-md border border-red-700 bg-[#5C0F06] px-4 py-2 font-semibold text-[#F78672] hover:bg-red-950 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {actionLoading ? "Deleting..." : "Delete Organization"}
+                            </button>
+                        )
+                    ) : (
+                        currentMember && (
+                            <button
+                                type="button"
+                                onClick={handleLeaveOrg}
+                                disabled={actionLoading}
+                                className="rounded-md border border-red-700 bg-[#5C0F06] px-4 py-2 font-semibold text-[#F78672] hover:bg-red-950 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {actionLoading ? "Leaving..." : "Leave Organization"}
+                            </button>
+                        )
+                    )}
+                </div>
+
+                {actionError && (
+                    <p className="rounded-lg border border-gray-600 bg-[#5C0F06] p-3 text-[#F78672]">
+                        Error: {actionError}
+                    </p>
                 )}
+            </header>
+
+            <div className="grid grid-cols-1 items-start gap-[24px] lg:grid-cols-2">
+                <section className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5">
+                    <OrgMembers
+                        orgId={orgId}
+                        initialMembers={members}
+                        currentUid={currentUid}
+                        currentRole={currentRole}
+                        onMembersSync={handleMembersSync}
+                    />
+                </section>
+
+                <section className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5">
+                    <OrgMonitors orgId={orgId} isAdmin={isAdmin} />
+                </section>
+
+                <section className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5 lg:col-span-2">
+                    <IncidentList orgId={org._id} />
+                </section>
             </div>
 
-            {actionError && <p>Error: {actionError}</p>}
-
-            <OrgMembers
-                orgId={orgId}
-                initialMembers={members}
-                currentUid={currentUid}
-                currentRole={currentRole}
-                onMembersSync={handleMembersSync}
-            />
-            <OrgMonitors orgId={orgId} isAdmin={isAdmin} />
-            <IncidentList orgId={org._id} />
-
             {isAdmin && (
-                <>
-                    <OrgInvites orgId={orgId} isPersonal={Boolean(org.personal)} />
-                    <NotificationConfig orgId={orgId} />
-                    <OrgSettings org={org} onOrgUpdated={handleOrgUpdated} />
-                </>
+                <section>
+                    <h2 className="mb-4 text-2xl font-bold text-[#67e8f9]">
+                        Organization Administration
+                    </h2>
+
+                    <div className="grid grid-cols-1 items-start gap-[24px] lg:grid-cols-2">
+                        <div className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5">
+                            <OrgInvites orgId={orgId} isPersonal={Boolean(org.personal)} />
+                        </div>
+
+                        <div className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5">
+                            <NotificationConfig orgId={orgId} />
+                        </div>
+
+                        <div className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5 lg:col-span-2">
+                            <OrgSettings org={org} onOrgUpdated={handleOrgUpdated} />
+                        </div>
+                    </div>
+                </section>
             )}
-        </div>
+        </main>
     );
 };
 
