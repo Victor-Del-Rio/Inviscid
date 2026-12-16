@@ -10,6 +10,7 @@ import * as orgData from '../data/organizations.js';
 import * as monitorData from '../data/monitorData.js';
 import * as inviteData from '../data/invites.js';
 import * as incidentQueries from '../services/monitoring/incidentQueries.js';
+import { generateWeeklyReport } from '../services/reports/weeklyReport.js';
 
 const router = Router();
 
@@ -264,6 +265,22 @@ router
             return res.status(502).json({ error: "Incident data unavailable" });
         }
     });
+
+router
+    .route('/:orgId/reports/download')
+    .get(requireAuth, requireMember, async(req, res) => {
+        const days = req.query.days;
+        if (!days || days !== "7") {
+            return res.status(400).json({ error: "Can only generate weekly reports over 7 days." });
+        }
+        try {
+            const report = await generateWeeklyReport(req.params.orgId);
+            return res.type('application/pdf').send(report);
+        } catch (e) {
+            console.error(e);
+            return res.status(502).json({ error: "Generation services are unavailable right now." });
+        }
+    })
 
 
 export default router;
