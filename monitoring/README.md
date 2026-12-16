@@ -11,10 +11,10 @@ npm run monitoring:sync
 
 The enabled seed monitor is `000000000000000000000001`. Prometheus scrapes the vetted probe every 30 seconds for enabled monitors from the `local` region and retains seven days of metrics. Target sync updates the generated list without restarting Prometheus.
 
-| Optional root `.env` setting | Local default |
-| --- | --- |
-| `MONGODB_URI` | `mongodb://127.0.0.1:27018` |
-| `PROMETHEUS_URL` | `http://127.0.0.1:9090` |
+| Optional root `.env` setting | Local default               |
+| ---------------------------- | --------------------------- |
+| `MONGODB_URI`                | `mongodb://127.0.0.1:27018` |
+| `PROMETHEUS_URL`             | `http://127.0.0.1:9090`     |
 
 ## Incidents and Discord
 
@@ -24,18 +24,45 @@ Set `DISCORD_WEBHOOK_URL` in the root `.env` and run `npm run monitoring:notific
 
 Stop the running commands with Ctrl+C, then run `docker compose stop` to preserve data.
 
+## Weekly PDF report
+
+Run this from the repo root with Node 24. Create the ignored `server/config/settings.js` if it is missing. For the local demo, use the database that target sync reads.
+
+```js
+export const dbSettings = {
+  serverUrl: "mongodb://127.0.0.1:27018",
+  dbName: "inviscid_monitoring_dev",
+};
+```
+
+```bash
+npm ci
+npm ci --prefix server
+docker compose up -d --build
+npm --prefix server run seed
+npm run monitoring:sync
+```
+
+Wait for target sync and a successful scrape of the seeded `example.com` monitor (ID `670000000000000000000001`). Then generate Org1's report from a second terminal at the repo root:
+
+```bash
+npm --prefix server run report:weekly -- 660000000000000000000001
+```
+
+The command prints the PDF path under `report-output/` and replaces the previous file for that org. The PDF covers a rolling seven-day UTC window and includes uptime over recorded probes, mean probe time, sample counts, and overlapping incidents from the monitoring store. Seeded app incident examples are separate from monitoring incidents. A monitor with no recorded probes shows **No data**.
+
 ## Backend entry points
 
 Import these functions from `server/services/monitoring/`. Saved-monitor IDs are MongoDB ObjectIds converted to strings.
 
-| Module | Function |
-| --- | --- |
-| `quickCheck.js` | `quickCheckWebsite(url)` runs a one-time probe. A target failure returns `success: false`. Invalid input and service errors throw. |
-| `monitoringService.js` | `getMonitorRegions(id)` returns status, last check time, and latency. |
-| `monitorHistory.js` | `getMonitorHistory(id, options)` returns chart snapshots. Use whole Unix seconds, a window of at most seven days, and a step of at least 30 seconds with at most 2,000 points. |
-| `monitorSummary.js` | `getMonitorSummary(id, { window })` returns current status and sample-based uptime for `1h`, `24h`, or `7d`. |
-| `incidentQueries.js` | `listMonitorIncidents(id, options)` returns a cursor-paginated list. `getMonitorIncident(id, incidentId)` returns details or `null`. |
-| `monitorTargetSync.js` | `syncMonitorTargets()` refreshes targets after a monitor changes. A sync error leaves the last target list in place. |
+| Module                 | Function                                                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `quickCheck.js`        | `quickCheckWebsite(url)` runs a one-time probe. A target failure returns `success: false`. Invalid input and service errors throw.                                             |
+| `monitoringService.js` | `getMonitorRegions(id)` returns status, last check time, and latency.                                                                                                          |
+| `monitorHistory.js`    | `getMonitorHistory(id, options)` returns chart snapshots. Use whole Unix seconds, a window of at most seven days, and a step of at least 30 seconds with at most 2,000 points. |
+| `monitorSummary.js`    | `getMonitorSummary(id, { window })` returns current status and sample-based uptime for `1h`, `24h`, or `7d`.                                                                   |
+| `incidentQueries.js`   | `listMonitorIncidents(id, options)` returns a cursor-paginated list. `getMonitorIncident(id, incidentId)` returns details or `null`.                                           |
+| `monitorTargetSync.js` | `syncMonitorTargets()` refreshes targets after a monitor changes. A sync error leaves the last target list in place.                                                           |
 
 Timestamps are UTC and latency is in milliseconds through receipt of the HTTP response headers. Missing observations return `null`. Plot history by `evaluatedAt` and use `checkedAt` for the probe timestamp.
 
@@ -132,3 +159,12 @@ Incident lists use the same incident objects inside { monitorId, incidents, next
 These services use the development schema and local region. Routes must enforce monitor ownership. The quick-check route and recurring scrape endpoint are limited to example.com for this demo. Probes dial a validated IPv4 address and stop at redirects. Before opening checks to arbitrary targets, enforce network egress restrictions and add public-route rate and concurrency limits.
 
 Run `npm run test:incidents` for unit tests and `npm run test:incidents:integration` with MongoDB running.
+
+`getAllOrgIncidents(orgId, monitorIds, { status, limit })` takes monitor ID strings from the authenticated org route. It returns incidents newest first, using the same incident objects shown above. `status` optionally filters to `open` or `resolved`. `limit` defaults to 20 and applies across the org.
+
+```json
+{
+  "orgId": "000000000000000000000001",
+  "incidents": []
+}
+```

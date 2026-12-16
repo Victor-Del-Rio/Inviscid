@@ -43,7 +43,10 @@ export const listMonitorIncidents = async (
       if (typeof cursor !== "string" || cursor.length > 1024) throw new Error();
       decoded = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8"));
       validateIncidentId(decoded.incidentId);
-      if (typeof decoded.startedAt !== "string" || !Number.isFinite(Date.parse(decoded.startedAt))) {
+      if (
+        typeof decoded.startedAt !== "string" ||
+        !Number.isFinite(Date.parse(decoded.startedAt))
+      ) {
         throw new Error();
       }
     } catch {
@@ -58,7 +61,8 @@ export const listMonitorIncidents = async (
   }
 
   return withIncidentDatabase(async (db) => {
-    const documents = await db.collection("incidents")
+    const documents = await db
+      .collection("incidents")
       .find(filter)
       .sort({ startedAt: -1, _id: -1 })
       .limit(limit + 1)
@@ -68,13 +72,60 @@ export const listMonitorIncidents = async (
     const page = documents.slice(0, limit);
     const last = page.at(-1);
     const nextCursor = hasMore
-      ? Buffer.from(JSON.stringify({
-          startedAt: last.startedAt.toISOString(),
-          incidentId: last._id,
-        })).toString("base64url")
+      ? Buffer.from(
+          JSON.stringify({
+            startedAt: last.startedAt.toISOString(),
+            incidentId: last._id,
+          }),
+        ).toString("base64url")
       : null;
 
     return { monitorId, incidents: page.map(serializeIncident), nextCursor };
+  });
+};
+
+export const getAllOrgIncidents = async (
+  orgId,
+  monitorIds,
+  { status, limit = 20 } = {},
+) => {
+  if (typeof orgId !== "string" || orgId.trim() === "") {
+    throw new Error("Invalid org ID");
+  }
+
+  if (!Array.isArray(monitorIds)) {
+    throw new Error("Monitor IDs must be an array");
+  }
+
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
+    throw new Error("Incident limit must be between 1 and 100");
+  }
+
+  if (status !== undefined && !["open", "resolved"].includes(status)) {
+    throw new Error("Incident status must be open or resolved");
+  }
+
+  const uniqueMonitorIds = [...new Set(monitorIds)];
+  for (const monitorId of uniqueMonitorIds) {
+    createIncidentState(monitorId);
+  }
+
+  if (uniqueMonitorIds.length === 0) {
+    return { orgId, incidents: [] };
+  }
+
+  const filter = { monitorId: { $in: uniqueMonitorIds } };
+  if (status !== undefined) filter.status = status;
+
+  return withIncidentDatabase(async (db) => {
+    const documents = await db
+      .collection("incidents")
+      .find(filter)
+      .sort({ startedAt: -1, _id: -1 })
+      .limit(limit)
+      .toArray();
+
+    return { orgId, incidents: documents.map(serializeIncident) };
   });
 };
 
