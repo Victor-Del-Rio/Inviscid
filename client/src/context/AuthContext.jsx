@@ -5,13 +5,45 @@ export const AuthContext = React.createContext();
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [loadingUser, setLoadingUser] = useState(true);
-  const auth = getAuth();
+
+  const confirmSession = async (user) => {
+    const response = await fetch("/api/auth/me", {
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      throw new Error("Unable to verify session.");
+    }
+
+    const data = await response.json();
+
+    if (data.user.uid !== user.uid || getAuth().currentUser !== user) {
+      throw new Error("Session does not match the user.");
+    }
+
+    setCurrentUser(user);
+  };
 
   useEffect(() => {
-    let myListener = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
+    let firstLoad = true;
+
+    let myListener = onAuthStateChanged(getAuth(), async (user) => {
+      const restore = firstLoad;
+      firstLoad = false;
+
+      if (restore && user) {
+        try {
+          await confirmSession(user);
+        } catch {
+          setCurrentUser(null);
+        }
+      } else {
+        setCurrentUser((previous) => (previous === user ? previous : null));
+      }
+
       setLoadingUser(false);
     });
+
     return () => {
       if (myListener) myListener();
     };
@@ -26,7 +58,7 @@ export const AuthProvider = ({ children }) => {
   }
 
   return (
-    <AuthContext.Provider value={{ currentUser }}>
+    <AuthContext.Provider value={{ currentUser, confirmSession }}>
       {children}
     </AuthContext.Provider>
   );

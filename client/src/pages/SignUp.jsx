@@ -5,7 +5,7 @@ import { AuthContext } from "../context/AuthContext";
 import { getAuth } from "firebase/auth";
 
 function SignUp() {
-  const { currentUser } = useContext(AuthContext);
+  const { currentUser, confirmSession } = useContext(AuthContext);
   const [error, setError] = useState("");
   const handleSignUp = async (e) => {
     e.preventDefault();
@@ -25,7 +25,9 @@ function SignUp() {
 
       // The following is expected by the backend but didn't originally happen.
       const user = getAuth().currentUser;
-      if (!user) { throw "Unable to retrieve Firebase user"; }
+      if (!user) {
+        throw "Unable to retrieve Firebase user";
+      }
 
       const idToken = await user.getIdToken();
 
@@ -33,13 +35,16 @@ function SignUp() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ idToken })
+        body: JSON.stringify({ idToken }),
       });
 
       const data = await response.json();
-      if (!response.ok) { throw data.error || "Failed to create backend session"; }
+      if (!response.ok) {
+        throw data.error || "Failed to create backend session";
+      }
+      await confirmSession(user);
     } catch (error) {
-      setError(error.message);
+      setError(error.message || "Unable to sign up.");
     }
   };
 
