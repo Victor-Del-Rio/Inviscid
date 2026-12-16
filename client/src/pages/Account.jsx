@@ -28,6 +28,19 @@ function Account() {
 
     setError("");
     try {
+      const response = await fetch("/api/auth/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ name: username }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        setError(data.error || "Unable to update username.");
+        return;
+      }
+
       await doUpdateDisplayName(username);
       displayName.value = username;
       alert("Your username has been updated!");

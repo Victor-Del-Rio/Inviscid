@@ -1,16 +1,15 @@
-
 import { useEffect, useState } from "react";
 
 const MonitorRegion = ({ orgId, monitorId }) => {
     const [regions, setRegions] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState(false);
 
     useEffect(() => {
         const fetchRegions = async () => {
             try {
                 setLoading(true);
-                setError(null);
+                setError(false);
 
                 const response = await fetch(`/api/orgs/${orgId}/monitors/${monitorId}/regions`);
                 if (!response.ok) { throw "Failed to fetch region results"; }
@@ -19,8 +18,9 @@ const MonitorRegion = ({ orgId, monitorId }) => {
                 if (!Array.isArray(data)) { throw "Invalid region results received"; }
 
                 setRegions(data);
-            } catch (err) { 
-                setError(err || "An unexpected error occurred");
+            } catch (err) {
+                console.error("Monitor region error:", err);
+                setError(true);
             } finally { setLoading(false); }
         };
 
@@ -28,7 +28,7 @@ const MonitorRegion = ({ orgId, monitorId }) => {
     }, [orgId, monitorId]);
 
     if (loading) return <p>Loading monitor region results...</p>;
-    if (error) return <p>Error: {error}</p>;
+    if (error) return (<div><h3>Region: Not Available</h3> <p>Region Unavailable For This Monitor</p></div>);
     if (!regions || regions.length === 0) { return <p>No monitor region results available.</p>; }
 
     return (

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 const PublicOrgList = ({ onSelectOrg }) => {
     const [orgList, setOrgList] = useState([]);
     const [search, setSearch] = useState("");
+    const [monitorSearch, setMonitorSearch] = useState("");
+    const [showMonitorFilter, setShowMonitorFilter] = useState(false);
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(true);
 
@@ -26,7 +28,26 @@ const PublicOrgList = ({ onSelectOrg }) => {
                     throw "Invalid organization results received";
                 }
 
-                setOrgList(orgs);
+                const orgsWithMonitors = await Promise.all(
+                    orgs.map(async (org) => {
+                        const monitorResponse = await fetch(`/api/public/orgs/${org._id}/monitors`);
+
+                        if (!monitorResponse.ok) {
+                            throw "Failed to fetch organization monitors";
+                        }
+
+                        const monitorData = await monitorResponse.json();
+                        const monitors = Array.isArray(monitorData) ? monitorData : monitorData.data;
+
+                        if (!Array.isArray(monitors)) {
+                            throw "Invalid monitor results received";
+                        }
+
+                        return { ...org, monitors };
+                    })
+                );
+
+                setOrgList(orgsWithMonitors);
             } catch (err) {
                 setError(err);
             } finally { setLoading(false); }
@@ -35,9 +56,17 @@ const PublicOrgList = ({ onSelectOrg }) => {
         fetchOrgs();
     }, []);
 
-    const filteredOrgs = orgList.filter((org) =>
-        org.name.toLowerCase().includes(search.trim().toLowerCase())
-    );
+    const filteredOrgs = orgList.filter((org) => {
+        const matchesOrg = org.name.toLowerCase().includes(search.trim().toLowerCase());
+
+        const matchingMonitors = org.monitors.filter((monitor) =>
+            monitor.name.toLowerCase().includes(monitorSearch.trim().toLowerCase())
+        );
+
+        const matchesMonitor = monitorSearch.trim() === "" || matchingMonitors.length > 0;
+
+        return matchesOrg && matchesMonitor;
+    });
 
     if (loading) return <p>Loading public organizations...</p>;
     if (error) return <p>Error: {error}</p>;
@@ -46,25 +75,47 @@ const PublicOrgList = ({ onSelectOrg }) => {
     return (
         <div>
             <h2>Public Organizations</h2>
-
             <input
                 type="text"
                 placeholder="Search organizations..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
             />
-
-            {filteredOrgs.length === 0 ? (
-                <p>No organizations match your search.</p>
-            ) : (
+            <button onClick={() => setShowMonitorFilter(!showMonitorFilter)}>
+                {showMonitorFilter ? "Remove Monitor Filter" : "Add Monitor Filter"}
+            </button>
+            {showMonitorFilter && (
+                <input
+                    type="text"
+                    placeholder="Filter by monitor name..."
+                    value={monitorSearch}
+                    onChange={(e) => setMonitorSearch(e.target.value)}/>
+            )}
+            {filteredOrgs.length === 0 ? ( <p>No organizations match your search.</p> ) : (
                 <ul>
-                    {filteredOrgs.map((org) => (
-                        <li key={org._id}>
-                            <button onClick={() => onSelectOrg(org)}>
-                                {org.name}
-                            </button>
-                        </li>
-                    ))}
+                    {filteredOrgs.map((org) => {
+                        const matchingMonitors = org.monitors.filter((monitor) =>
+                            monitor.name.toLowerCase().includes(monitorSearch.trim().toLowerCase())
+                        );
+
+                        return (
+                            <li key={org._id}>
+                                <button onClick={() => onSelectOrg(org)}>
+                                    {org.name}
+                                </button>
+
+                                {showMonitorFilter && monitorSearch.trim() !== "" && (
+                                    <ul>
+                                        {matchingMonitors.map((monitor) => (
+                                            <li key={monitor._id}>
+                                                Matching monitor: {monitor.name}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </li>
+                        );
+                    })}
                 </ul>
             )}
         </div>
