@@ -2,6 +2,7 @@ import { useContext, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { doCreateUserWithEmailAndPassword } from "../firebase/FirebaseFunctions";
 import { AuthContext } from "../context/AuthContext";
+import { getAuth } from "firebase/auth";
 
 function SignUp() {
   const { currentUser } = useContext(AuthContext);
@@ -21,6 +22,22 @@ function SignUp() {
         passwordOne.value,
         displayName.value,
       );
+
+      // The following is expected by the backend but didn't originally happen.
+      const user = getAuth().currentUser;
+      if (!user) { throw "Unable to retrieve Firebase user"; }
+
+      const idToken = await user.getIdToken();
+
+      const response = await fetch("/api/auth/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ idToken })
+      });
+
+      const data = await response.json();
+      if (!response.ok) { throw data.error || "Failed to create backend session"; }
     } catch (error) {
       setError(error.message);
     }

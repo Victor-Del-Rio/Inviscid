@@ -3,7 +3,7 @@ import { useEffect, useState, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import MonitorChartHistory from "./MonitorChartHistory";
 
-const MonitoryHistory = ({ orgId, monitorId, isAuthed }) => {
+const MonitoryHistory = ({ orgId, monitorId, isAuthed, isPublicFacing }) => {
     const [history, setHistory] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -14,7 +14,8 @@ const MonitoryHistory = ({ orgId, monitorId, isAuthed }) => {
                 setLoading(true);
                 setError(null);
 
-                const endpoint = isAuthed
+                console.log(`Is user authed?: ${isAuthed}`)
+                const endpoint = (isAuthed && !isPublicFacing)
                     ? `/api/orgs/${orgId}/monitors/${monitorId}/history`
                     : `/api/public/orgs/${orgId}/monitors/${monitorId}/history`;
 
@@ -31,7 +32,7 @@ const MonitoryHistory = ({ orgId, monitorId, isAuthed }) => {
         };
 
         fetchHistory();
-    }, [orgId, monitorId, isAuthed]);
+    }, [orgId, monitorId, isAuthed, isPublicFacing]);
 
     if (loading) return <p>Loading monitor history...</p>;
     if (error) return <p>Error: {error}</p>;

@@ -25,9 +25,10 @@ function App() {
           <Route element={<PrivateRoute />}>
             <Route path="/dashboard" element={<HomeDashboard />} />
             <Route path="/orgs" element={<Organizations />} />
+            <Route path="/orgs/:orgId/monitors/:monitorId" element={<Monitor />} />
           </Route>
 
-          <Route path="/orgs/:orgId/monitors/:monitorId" element={<Monitor />} />
+          <Route path="/public/orgs/:orgId/monitors/:monitorId" element={<Monitor isPublicFacing={true} />} />
           <Route path="/public" element={<Public />} />
         </Routes>
       </div>
