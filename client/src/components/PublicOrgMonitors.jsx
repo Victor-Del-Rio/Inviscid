@@ -47,7 +47,7 @@ const PublicOrgMonitors = ({ orgId, orgName, onBack }) => {
                 <ul>
                     {monitors.map((monitor) => (
                         <li key={monitor._id}>
-                            <button onClick={() => navigate(`/orgs/${orgId}/monitors/${monitor._id}`)}>
+                            <button onClick={() => navigate(`/public/orgs/${orgId}/monitors/${monitor._id}`)}>
                                 {monitor.name}
                             </button>
                         </li>

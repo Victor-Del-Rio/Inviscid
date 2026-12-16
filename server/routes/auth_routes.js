@@ -25,6 +25,7 @@ router.route('/session').post(async (req, res) => {
     try {
         decodedIdToken = await auth.verifyIdToken(idToken);
     } catch (e) {
+        console.error("Firebase token verification failed:", e.code, e.message);
         return res.status(401).json({ error: 'Token is either invalid or expired' });
     }
 

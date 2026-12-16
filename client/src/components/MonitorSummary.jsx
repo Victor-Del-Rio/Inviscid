@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 
-const MonitorSummary = ({ orgId, monitorId, isAuthed }) => {
+const MonitorSummary = ({ orgId, monitorId, isAuthed, isPublicFacing }) => {
     const [summary, setSummary] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -12,7 +12,7 @@ const MonitorSummary = ({ orgId, monitorId, isAuthed }) => {
                 setLoading(true);
                 setError(null);
 
-                const endpoint = isAuthed
+                const endpoint = (isAuthed && !isPublicFacing)
                     ? `/api/orgs/${orgId}/monitors/${monitorId}/summary`
                     : `/api/public/orgs/${orgId}/monitors/${monitorId}/summary`;
 
@@ -27,7 +27,7 @@ const MonitorSummary = ({ orgId, monitorId, isAuthed }) => {
         };
 
         fetchSummary();
-    }, [orgId, monitorId, isAuthed]);
+    }, [orgId, monitorId, isAuthed, isPublicFacing]);
 
     if (loading) return <p>Loading monitor summary...</p>;
     if (error) return <p>Error: {error}</p>;
