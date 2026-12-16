@@ -1,3 +1,4 @@
+
 import GetWeekReport from "./GetWeekReport";
 
 const OrganizationList = ({ orgList, onDelete, disabled }) => {
@@ -18,21 +19,47 @@ const OrganizationList = ({ orgList, onDelete, disabled }) => {
                             <ul>
                                 {org.monitors.map((monitor) => (
                                     <li key={monitor._id}>
-                                        <h4>{monitor.name}</h4>
+                                        <h4><a href={`/orgs/${org._id}/monitors/${monitor._id}`}>{monitor.name}</a></h4>
 
                                         {monitor.summaryError ? (
                                             <p>{String(monitor.summaryError)}</p>
+                                        ) : monitor.summary ? (
+                                            <div>
+                                                <p>
+                                                    Status: {monitor.summary.status}
+                                                </p>
+                                                <p>
+                                                    Last Checked: {monitor.summary.lastCheckedAt
+                                                        ? new Date(monitor.summary.lastCheckedAt).toLocaleString()
+                                                        : "Unavailable"}
+                                                </p>
+                                                <p>
+                                                    Response Time: {monitor.summary.responseTimeMs != null
+                                                        ? `${monitor.summary.responseTimeMs} ms`
+                                                        : "Unavailable"}
+                                                </p>
+                                                <p>
+                                                    Uptime: {monitor.summary.uptime?.percent != null
+                                                        ? `${monitor.summary.uptime.percent}%`
+                                                        : "Unavailable"}
+                                                </p>
+                                                <p>
+                                                    Uptime Window: {monitor.summary.uptime?.window ?? "Unavailable"}
+                                                </p>
+                                                <p>
+                                                    Sample Count: {monitor.summary.uptime?.sampleCount ?? "Unavailable"}
+                                                </p>
+                                            </div>
                                         ) : (
-                                            <pre>
-                                                {JSON.stringify(monitor.summary, null, 2)}
-                                            </pre>
+                                            <p>Monitor summary unavailable.</p>
                                         )}
                                     </li>
                                 ))}
                             </ul>
                         )}
 
-                        {<GetWeekReport orgId={org._id} />}
+                        <GetWeekReport orgId={org._id} />
+
                         {org.personal === false && org.role === "owner" && (
                             <button
                                 onClick={() => onDelete(org)}
