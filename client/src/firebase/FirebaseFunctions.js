@@ -5,8 +5,6 @@ import {
   updateProfile,
   signInWithEmailAndPassword,
   updatePassword,
-  signInWithPopup,
-  GoogleAuthProvider,
   sendPasswordResetEmail,
   EmailAuthProvider,
   reauthenticateWithCredential,
@@ -15,6 +13,11 @@ import {
 async function doCreateUserWithEmailAndPassword(email, password, displayName) {
   const auth = getAuth();
   await createUserWithEmailAndPassword(auth, email, password);
+  await updateProfile(auth.currentUser, { displayName: displayName });
+}
+
+async function doUpdateDisplayName(displayName) {
+  const auth = getAuth();
   await updateProfile(auth.currentUser, { displayName: displayName });
 }
 
@@ -32,12 +35,6 @@ async function doSignInWithEmailAndPassword(email, password) {
   await signInWithEmailAndPassword(auth, email, password);
 }
 
-async function doSocialSignIn() {
-  let auth = getAuth();
-  let socialProvider = new GoogleAuthProvider();
-  await signInWithPopup(auth, socialProvider);
-}
-
 async function doPasswordReset(email) {
   let auth = getAuth();
   await sendPasswordResetEmail(auth, email);
@@ -50,9 +47,9 @@ async function doSignOut() {
 
 export {
   doCreateUserWithEmailAndPassword,
-  doSocialSignIn,
   doSignInWithEmailAndPassword,
   doPasswordReset,
   doSignOut,
   doChangePassword,
+  doUpdateDisplayName,
 };
