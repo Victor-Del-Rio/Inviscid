@@ -280,7 +280,7 @@ router
             console.error(e);
             return res.status(502).json({ error: "Generation services are unavailable right now." });
         }
-    })
+    });
 
 
 export default router;
