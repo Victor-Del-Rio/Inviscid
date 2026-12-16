@@ -1,6 +1,7 @@
 import { Server } from 'socket.io';
 import { auth } from '../config/firebase.js';
 import { ObjectId } from 'mongodb';
+import { runIncidentWatcher } from './incidentWatcher.js';
 import cookieParser from 'cookie-parser';
 import * as orgData from '../data/organizations.js';
 
@@ -49,5 +50,7 @@ export const setupSockets = (server) => {
             }
             socket.leave('org: ' + orgId.trim());
         });
-    })
+    });
+
+    runIncidentWatcher(io);
 };

@@ -77,3 +77,10 @@ export const dataResult = (result, message, badStatus, idFields = []) => {
   }
   return { data: result };
 };
+
+export const isInList = (
+  list,
+  item
+) => {
+  return list.some((element) => element._id.toString() === item._id.toString());
+};
