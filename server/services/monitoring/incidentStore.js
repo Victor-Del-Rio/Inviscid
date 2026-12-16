@@ -1,11 +1,11 @@
 import { MongoClient } from "mongodb";
 
-const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27018";
+import { mongoUri, mongoDatabaseName } from "../../config/mongoSettings.js";
 
-const databaseName = process.env.MONITORING_DB_NAME || "inviscid_monitoring_dev";
+const databaseName = process.env.MONITORING_DB_NAME || mongoDatabaseName;
 
 export const withIncidentDatabase = async (operation) => {
-  const client = new MongoClient(uri, {
+  const client = new MongoClient(mongoUri, {
     serverSelectionTimeoutMS: 5000,
   });
 

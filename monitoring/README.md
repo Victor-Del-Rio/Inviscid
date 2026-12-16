@@ -11,10 +11,12 @@ npm run monitoring:sync
 
 The enabled seed monitor is `000000000000000000000001`. Prometheus scrapes the vetted probe every 30 seconds for enabled monitors from the `local` region and retains seven days of metrics. Target sync updates the generated list without restarting Prometheus.
 
-| Optional root `.env` setting | Local default               |
-| ---------------------------- | --------------------------- |
-| `MONGODB_URI`                | `mongodb://127.0.0.1:27018` |
-| `PROMETHEUS_URL`             | `http://127.0.0.1:9090`     |
+## Local environment files
+
+- `client/.env` holds the browser Firebase configuration.
+- `server/.env` holds server credentials and MongoDB settings. The default `MONGODB_URI` is `mongodb://127.0.0.1:27018` and the default `MONGODB_DB_NAME` is `inviscid_monitoring_dev`. Root monitoring commands load this file too.
+- The root `.env` holds monitoring settings such as `PROMETHEUS_URL` (defaults to `http://127.0.0.1:9090`) and `DISCORD_WEBHOOK_URL`.
+
 
 ## Incidents and Discord
 
@@ -26,14 +28,7 @@ Stop the running commands with Ctrl+C, then run `docker compose stop` to preserv
 
 ## Weekly PDF report
 
-Run this from the repo root with Node 24. Create the ignored `server/config/settings.js` if it is missing. For the local demo, use the database that target sync reads.
-
-```js
-export const dbSettings = {
-  serverUrl: "mongodb://127.0.0.1:27018",
-  dbName: "inviscid_monitoring_dev",
-};
-```
+Run this from the repo root with Node 24. The app seed and target sync use the MongoDB settings from the same server environment file.
 
 ```bash
 npm ci

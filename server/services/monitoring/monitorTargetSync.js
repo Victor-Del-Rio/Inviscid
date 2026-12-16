@@ -2,15 +2,13 @@ import { MongoClient, ObjectId } from "mongodb";
 import { syncMonitorRecords } from "./targetSync.js";
 import { validateMonitorUrl } from "./validateMonitorUrl.js";
 
-const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27018";
-
-const databaseName = "inviscid_monitoring_dev";
+import { mongoUri, mongoDatabaseName } from "../../config/mongoSettings.js";
 
 let pendingSync = Promise.resolve();
 
 export const syncMonitorTargets = () => {
   const operation = pendingSync.then(async () => {
-    const client = new MongoClient(uri, {
+    const client = new MongoClient(mongoUri, {
       serverSelectionTimeoutMS: 5000,
     });
 
@@ -18,7 +16,7 @@ export const syncMonitorTargets = () => {
       await client.connect();
 
       const documents = await client
-        .db(databaseName)
+        .db(mongoDatabaseName)
         .collection("monitors")
         .find({})
         .sort({ _id: 1 })

@@ -1,10 +1,8 @@
 import { MongoClient, ObjectId } from "mongodb";
 
-const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27018";
+import { mongoUri, mongoDatabaseName } from "../server/config/mongoSettings.js";
 
-const databaseName = "inviscid_monitoring_dev";
-
-const client = new MongoClient(uri, {
+const client = new MongoClient(mongoUri, {
   serverSelectionTimeoutMS: 5000,
 });
 
@@ -30,7 +28,7 @@ const seedMonitors = [
 try {
   await client.connect();
 
-  const db = client.db(databaseName);
+  const db = client.db(mongoDatabaseName);
   const monitors = db.collection("monitors");
 
   for (const monitor of seedMonitors) {
@@ -52,7 +50,7 @@ try {
     .find({ _id: { $in: seedMonitors.map((monitor) => monitor._id) } })
     .toArray();
 
-  console.log(`Seeded database: ${databaseName}`);
+  console.log(`Seeded database: ${mongoDatabaseName}`);
   console.log(JSON.stringify(records, null, 2));
 } catch (error) {
   console.error("Seeding failed:", error.message);
