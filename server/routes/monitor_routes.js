@@ -4,7 +4,7 @@ import { requireMember, requireAdmin } from "../middleware/orgRole.js";
 import { requireOrgMonitor } from "../middleware/monitorSecurity.js";
 import * as helper from "../utils/helpers.js";
 import * as monitorData from "../data/monitorData.js";
-import { validateMonitorUrl } from "../services/monitoring/validateMonitorUrl.js";
+import { resolveProbeDestination } from "../services/monitoring/probeDestination.js";
 import { getMonitorRegions } from "../services/monitoring/monitoringService.js";
 import { client } from "../config/redisConnection.js";
 
@@ -48,9 +48,9 @@ router
       return res.status(400).json({ error: "Monitor URL must be supplied" });
     }
     try {
-      monitorUrl = await validateMonitorUrl(monitorUrl);
+      ({ url: monitorUrl } = await resolveProbeDestination(monitorUrl));
     } catch (e) {
-      return res.status(400).json({ error: e.message });
+      return res.status(400).json({ error: e.code ? "Website must have a resolvable public IPv4 address." : e.message });
     }
 
     const intervalSeconds = 30;
@@ -105,9 +105,9 @@ router
     if (req.body?.url !== undefined) {
       let monitorUrl = req.body.url;
       try {
-        monitorUrl = await validateMonitorUrl(monitorUrl);
+        ({ url: monitorUrl } = await resolveProbeDestination(monitorUrl));
       } catch (e) {
-        return res.status(400).json({ error: e.message });
+        return res.status(400).json({ error: e.code ? "Website must have a resolvable public IPv4 address." : e.message });
       }
       if (monitorUrl !== req.monitor.url) {
         updateObj["url"] = monitorUrl;
