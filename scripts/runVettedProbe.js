@@ -2,8 +2,6 @@ import { createServer } from "node:http";
 import { probePinnedHttp } from "../server/services/monitoring/pinnedHttpProbe.js";
 import { formatProbeMetrics } from "../server/services/monitoring/probeMetrics.js";
 
-const demoTargets = new Set(["http://example.com/", "https://example.com/"]);
-
 const server = createServer(async (req, res) => {
   const requestUrl = new URL(req.url, "http://127.0.0.1");
 
@@ -18,11 +16,6 @@ const server = createServer(async (req, res) => {
     target = new URL(requestUrl.searchParams.get("target")).href;
   } catch {
     res.writeHead(400).end("Invalid probe target\n");
-    return;
-  }
-
-  if (!demoTargets.has(target)) {
-    res.writeHead(400).end("Only example.com is enabled for this demo\n");
     return;
   }
 
