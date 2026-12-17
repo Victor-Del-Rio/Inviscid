@@ -63,7 +63,7 @@ docker compose up -d prometheus vetted-probe
 npm run monitoring:sync
 ```
 
-After a scrape interval, open the Prometheus Targets page at `http://127.0.0.1:9090/targets` and confirm the enabled Atlas monitors appear under `website`. Query `probe_success{job="website",monitor_id="670000000000000000000001"}` for the seeded example.com monitor. A fresh value of `1` confirms the probe succeeded. Targets outside the demo probe allowlist can return a scrape error.
+After a scrape interval, open the Prometheus Targets page at `http://127.0.0.1:9090/targets` and confirm the enabled Atlas monitors appear under `website`. Query `probe_success{job="website",monitor_id="670000000000000000000001"}` for the seeded example.com monitor. A fresh value of `1` confirms the probe succeeded.
 
 Avoid running either seed against the shared database. Live incident delivery over Socket.IO is a separate smoke test.
 
@@ -193,7 +193,7 @@ Mount `handleQuickCheck` from `quickCheckHandler.js` at `POST /api/checks/quick`
 
 Incident lists use the same incident objects inside { monitorId, incidents, nextCursor }, with nextCursor set to null on the last page.
 
-These services use the development schema and local region. Routes must enforce monitor ownership. The quick-check route and recurring scrape endpoint are limited to example.com for this demo. Probes dial a validated IPv4 address and stop at redirects. Before opening checks to arbitrary targets, enforce network egress restrictions and add public-route rate and concurrency limits.
+These services use the development schema and local region. Routes must enforce monitor ownership. Saved monitors accept HTTP and HTTPS URLs on default ports that resolve to allowed public IPv4 addresses. The probe validates and pins the destination for each check, stops at redirects, and shares a dedicated Compose network with Prometheus. On a shared deployment, configure outbound network filtering to block internal and reserved destinations and limit web traffic to ports 80 and 443. The one-time quick-check route is limited to example.com for the demo.
 
 Run `npm run test:incidents` for unit tests and `npm run test:incidents:integration` with MongoDB running.
 

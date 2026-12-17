@@ -42,6 +42,20 @@ async function doPasswordReset(email) {
 
 async function doSignOut() {
   let auth = getAuth();
+
+  try {
+    const response = await fetch("/api/auth/logout", {
+      method: "POST",
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      throw new Error("Unable to log out.");
+    }
+  } catch (error) {
+    alert("Unable to sign out of the server.");
+  }
+
   await signOut(auth);
 }
 

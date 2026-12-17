@@ -1,4 +1,4 @@
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import { getAuth } from "firebase/auth";
@@ -6,36 +6,12 @@ import { getAuth } from "firebase/auth";
 import {
   doSignInWithEmailAndPassword,
   doPasswordReset,
+  doSignOut
 } from "../firebase/FirebaseFunctions";
 
 function SignIn() {
-  const { currentUser } = useContext(AuthContext);
+  const { currentUser, confirmSession } = useContext(AuthContext);
   const [error, setError] = useState("");
-  const [sessionCreated, setSessionCreated] = useState(false);
-
-  useEffect(() => {
-    const checkSession = async () => {
-      if (currentUser) {
-        try {
-          const response = await fetch("/api/auth/me", {
-            credentials: "include",
-          });
-
-          if (response.ok) {
-            const data = await response.json();
-
-            if (data.user.uid === currentUser.uid) {
-              setSessionCreated(true);
-            }
-          }
-        } catch {
-          setError("Unable to verify your session.");
-        }
-      }
-    };
-
-    checkSession();
-  }, [currentUser]);
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -65,10 +41,15 @@ function SignIn() {
         throw "Failed to create backend session.";
       }
 
-      setSessionCreated(true);
+      await confirmSession(user);
     } catch (error) {
       console.error("Login/session error:", error);
-      setError("Either your email or password was incorrect.");
+
+      if (error.code === "auth/invalid-credential") {
+        setError("Either your email or password was incorrect.");
+      } else {
+        setError("There was an issue with the server. Please try again.");
+      }
     }
   };
 
@@ -91,7 +72,7 @@ function SignIn() {
       );
     }
   };
-  if (currentUser && sessionCreated) {
+  if (currentUser) {
     return <Navigate to="/dashboard" replace={true} />;
   }
   return (
