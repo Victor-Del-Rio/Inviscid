@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import { getAuth } from "firebase/auth";
@@ -12,6 +12,30 @@ function SignIn() {
   const { currentUser } = useContext(AuthContext);
   const [error, setError] = useState("");
   const [sessionCreated, setSessionCreated] = useState(false);
+
+  useEffect(() => {
+    const checkSession = async () => {
+      if (currentUser) {
+        try {
+          const response = await fetch("/api/auth/me", {
+            credentials: "include",
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+
+            if (data.user.uid === currentUser.uid) {
+              setSessionCreated(true);
+            }
+          }
+        } catch {
+          setError("Unable to verify your session.");
+        }
+      }
+    };
+
+    checkSession();
+  }, [currentUser]);
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -37,11 +61,10 @@ function SignIn() {
         body: JSON.stringify({ idToken }),
       });
 
-      const data = await response.json();
-      console.log("Session response:", response.status, data);
       if (!response.ok) {
-        throw data.error || "Failed to create backend session";
+        throw "Failed to create backend session.";
       }
+
       setSessionCreated(true);
     } catch (error) {
       console.error("Login/session error:", error);
@@ -69,7 +92,7 @@ function SignIn() {
     }
   };
   if (currentUser && sessionCreated) {
-    return <Navigate to="/dashboard" />;
+    return <Navigate to="/dashboard" replace={true} />;
   }
   return (
     <main>
