@@ -53,15 +53,13 @@ const QuickCheck = () => {
                             onChange={(e) => setUrl(e.target.value)}
                             placeholder="https://example.com"
                             required
-                            className="rounded-md border border-gray-600 bg-[#0b1220] p-3 text-[#f1f5f9] placeholder:text-gray-400 focus:border-[#67e8f9] focus:outline-none"
-                        />
+                            className="rounded-md border border-gray-600 bg-[#0b1220] p-3 text-[#f1f5f9] placeholder:text-gray-400 focus:border-[#67e8f9] focus:outline-none" />
                     </div>
 
                     <button
                         type="submit"
                         disabled={loading || !url.trim()}
-                        className="w-fit rounded-md border border-gray-600 bg-[#0f1a2f] px-5 py-2 font-bold text-[#67e8f9] hover:bg-[#243047] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
+                        className="w-fit rounded-md border border-gray-600 bg-[#0f1a2f] px-5 py-2 font-bold text-[#67e8f9] hover:bg-[#243047] disabled:cursor-not-allowed disabled:opacity-50" >
                         {loading ? "Checking..." : "Run Quick Check"}
                     </button>
                 </form>

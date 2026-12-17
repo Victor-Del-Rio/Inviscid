@@ -223,22 +223,21 @@ const Organization = () => {
                 )}
             </header>
 
-            <div className="grid grid-cols-1 items-start gap-[24px] lg:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-[24px]">
                 <section className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5">
                     <OrgMembers
                         orgId={orgId}
                         initialMembers={members}
                         currentUid={currentUid}
                         currentRole={currentRole}
-                        onMembersSync={handleMembersSync}
-                    />
+                        onMembersSync={handleMembersSync} />
                 </section>
 
                 <section className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5">
                     <OrgMonitors orgId={orgId} isAdmin={isAdmin} />
                 </section>
 
-                <section className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5 lg:col-span-2">
+                <section className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5">
                     <IncidentList orgId={org._id} />
                 </section>
             </div>
@@ -249,7 +248,7 @@ const Organization = () => {
                         Organization Administration
                     </h2>
 
-                    <div className="grid grid-cols-1 items-start gap-[24px] lg:grid-cols-2">
+                    <div className="grid grid-cols-1 items-start gap-[24px] lg:grid-cols-1">
                         <div className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5">
                             <OrgInvites orgId={orgId} isPersonal={Boolean(org.personal)} />
                         </div>
@@ -258,7 +257,7 @@ const Organization = () => {
                             <NotificationConfig orgId={orgId} />
                         </div>
 
-                        <div className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5 lg:col-span-2">
+                        <div className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5">
                             <OrgSettings org={org} onOrgUpdated={handleOrgUpdated} />
                         </div>
                     </div>

@@ -50,25 +50,24 @@ const OrgInvites = ({ orgId, isPersonal = false }) => {
 
     if (isPersonal) {
         return (
-            <div>
-                <h3>Invites</h3>
-                <p>Invites are not available for personal organizations.</p>
+            <div className="flex flex-col gap-[12px] text-left">
+                <h3 className="text-lg font-semibold text-[#67e8f9]">Invites</h3>
+                <p className="text-[#f1f5f9]">Invites are not available for personal organizations.</p>
             </div>
         );
     }
 
-    if (loading) return <p>Loading invites...</p>;
-    if (error) return <p>Error: {error}</p>;
+    if (loading) return <p className="text-[#67e8f9]">Loading invites...</p>;
+    if (error) return <p className="text-[#F78672]">Error: {error}</p>;
 
     return (
-        <div>
-            <h3>Invites</h3>
+        <div className="flex flex-col gap-[20px] text-left">
+            <h3 className="text-lg font-semibold text-[#67e8f9]">Invites</h3>
             <SendInviteForm orgId={orgId} onInviteCreated={handleInviteCreated} />
             <PendingInvitesList
                 orgId={orgId}
                 invites={invites}
-                onInviteRevoked={handleInviteRevoked}
-            />
+                onInviteRevoked={handleInviteRevoked} />
         </div>
     );
 };
