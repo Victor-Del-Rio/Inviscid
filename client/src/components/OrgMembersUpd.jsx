@@ -36,6 +36,12 @@ const OrgMembersUpd = ({
         currentRank >= ROLE_RANKINGS.admin &&
         targetRank < currentRank;
 
+    const roleColors = {
+        owner: "text-yellow-400",
+        admin: "text-red-400",
+        member: "text-white"
+    };
+
     const handleRoleChange = async (e) => {
         const nextRole = e.target.value;
         setSelectedRole(nextRole);
@@ -99,40 +105,39 @@ const OrgMembersUpd = ({
     };
 
     return (
-        <li>
-            <span>{member.email}</span>
-            {" "}
-            <span>({member.role})</span>
-            {isSelf && <span> (You)</span>}
+        <li className="flex flex-col items-start gap-2 border-b border-gray-700 pb-3 last:border-b-0">
+            <div className="flex flex-wrap items-center gap-2">
+                <span className={roleColors[member.role] || "text-white"}> {member.email} </span>
+                <span className={`text-sm ${roleColors[member.role] || "text-white"}`}> ({member.role}) </span>
+                {isSelf && ( <span className="text-sm text-gray-400">(You)</span> )}
+            </div>
 
-            {canManageRole && (
-                <>
-                    {" "}
-                    <select
-                        value={selectedRole}
-                        onChange={handleRoleChange}
-                        disabled={updating || removing}
-                    >
-                        <option value="member">member</option>
-                        <option value="admin">admin</option>
-                    </select>
-                </>
+            {(canManageRole || canRemoveMember) && (
+                <div className="flex flex-wrap items-center gap-2">
+                    {canManageRole && (
+                        <select
+                            value={selectedRole}
+                            onChange={handleRoleChange}
+                            disabled={updating || removing}
+                            className="rounded-md border border-gray-600 bg-[#0b1220] px-2 py-1 text-sm text-white">
+                            <option value="member">Member</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    )}
+
+                    {canRemoveMember && (
+                        <button
+                            type="button"
+                            onClick={handleRemove}
+                            disabled={removing || updating}
+                            className="rounded-md border border-red-700 bg-[#5C0F06] px-3 py-1 text-sm font-semibold text-[#F78672] hover:bg-red-950 disabled:cursor-not-allowed disabled:opacity-50">
+                            {removing ? "Removing..." : "Remove"}
+                        </button>
+                    )}
+                </div>
             )}
 
-            {canRemoveMember && (
-                <>
-                    {" "}
-                    <button
-                        type="button"
-                        onClick={handleRemove}
-                        disabled={removing || updating}
-                    >
-                        {removing ? "Removing..." : "Remove"}
-                    </button>
-                </>
-            )}
-
-            {rowError && <p>Error: {rowError}</p>}
+            {rowError && ( <p className="text-sm text-[#F78672]">Error: {rowError}</p> )}
         </li>
     );
 };

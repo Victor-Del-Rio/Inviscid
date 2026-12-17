@@ -59,16 +59,29 @@ const MonitorMetaData = ({ orgId, monitorId, isAuthed, isPublicFacing }) => {
         fetchMetaData();
     }, [orgId, monitorId, isAuthed, isPublicFacing]);
 
-    if (loading) return <p>Loading monitor metadata...</p>;
-    if (error) return <p>Error: {error}</p>;
-    if (!org || !monitor) return <p>Monitor metadata unavailable.</p>;
+    if (loading) return <p className="text-[#67e8f9]">Loading monitor metadata...</p>;
+    if (error) return <p className="text-[#F78672]">Error: {error}</p>;
+    if (!org || !monitor) return <p className="text-gray-400">Monitor metadata unavailable.</p>;
 
     return (
-        <div>
-            <h2>Monitor Information</h2>
-            <p>Organization: {org.name}</p>
-            <p>Monitor: {monitor.name}</p>
-            <p>URL: {monitor.url ?? "Not available in public view"}</p>
+        <div className="flex flex-col gap-[16px] text-left">
+            <h2 className="text-xl font-bold text-[#67e8f9]">Monitor Information</h2>
+            <div className="flex flex-col gap-[12px] rounded-lg border border-gray-700 bg-[#0b1220] p-4">
+                <div className="flex flex-col gap-[12px]">
+                    <div className="flex flex-col gap-[4px] border-b border-gray-700 pb-3 sm:flex-row sm:items-center sm:justify-between">
+                        <span className="text-sm font-semibold text-[#67e8f9]">Organization</span>
+                        <span className="text-[#f1f5f9]">{org.name}</span>
+                    </div>
+                    <div className="flex flex-col gap-[4px] border-b border-gray-700 pb-3 sm:flex-row sm:items-center sm:justify-between">
+                        <span className="text-sm font-semibold text-[#67e8f9]">Monitor</span>
+                        <span className="text-[#f1f5f9]">{monitor.name}</span>
+                    </div>
+                    <div className="flex flex-col gap-[4px] sm:flex-row sm:items-start sm:justify-between">
+                        <span className="text-sm font-semibold text-[#67e8f9]">URL</span>
+                        <span className="break-all text-[#f1f5f9] sm:max-w-[75%] sm:text-right">{monitor.url ?? "Not available in public view"}</span>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 };

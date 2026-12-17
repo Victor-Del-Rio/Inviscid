@@ -38,6 +38,14 @@ const NavigationAuth = () => {
         </li>
         <li className="rounded-md">
           <NavLink
+            to="/quickcheck"
+            className="flex rounded-md border border-[gray] bg-[#0f1a2f] p-2 font-bold text-[#67e8f9] no-underline hover:bg-[#243047]"
+          >
+            Quick Check URL
+          </NavLink>
+        </li>
+        <li className="rounded-md">
+          <NavLink
             to="/account"
             className="flex rounded-md border border-[gray] bg-[#0f1a2f] p-2 font-bold text-[#67e8f9] no-underline hover:bg-[#243047]"
           >
@@ -86,6 +94,14 @@ const NavigationNonAuth = () => {
             className="flex rounded-md border border-[gray] bg-[#0f1a2f] p-2 font-bold text-[#67e8f9] no-underline hover:bg-[#243047]"
           >
             See Public Orgs
+          </NavLink>
+        </li>
+        <li className="rounded-md">
+          <NavLink
+            to="/quickcheck"
+            className="flex rounded-md border border-[gray] bg-[#0f1a2f] p-2 font-bold text-[#67e8f9] no-underline hover:bg-[#243047]"
+          >
+            Quick Check URL
           </NavLink>
         </li>
       </ul>
