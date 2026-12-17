@@ -12,12 +12,25 @@ const Monitor = ({ isPublicFacing = false }) => {
     const isAuthed = Boolean(currentUser);
 
     return (
-        <>
-            <MonitorMetaData monitorId={monitorId} orgId={orgId} isAuthed={isAuthed} isPublicFacing={isPublicFacing} />
-            {(currentUser && !isPublicFacing) && <MonitorRegion monitorId={monitorId} orgId={orgId} />}
-            <MonitorSummary monitorId={monitorId} orgId={orgId} isAuthed={isAuthed} isPublicFacing={isPublicFacing} />
-            <MonitoryHistory monitorId={monitorId} orgId={orgId} isAuthed={isAuthed} isPublicFacing={isPublicFacing} />
-        </>
+        <main className="mx-auto flex max-w-[1200px] flex-col gap-[24px] p-[20px]">
+            <section className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5">
+                <MonitorMetaData monitorId={monitorId} orgId={orgId} isAuthed={isAuthed} isPublicFacing={isPublicFacing} />
+            </section>
+
+            {(currentUser && !isPublicFacing) && (
+                <section className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5">
+                    <MonitorRegion monitorId={monitorId} orgId={orgId} />
+                </section>
+            )}
+
+            <section className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5">
+                <MonitorSummary monitorId={monitorId} orgId={orgId} isAuthed={isAuthed} isPublicFacing={isPublicFacing} />
+            </section>
+
+            <section className="min-w-0 rounded-lg border border-gray-700 bg-[#0f1a2f] p-5">
+                <MonitoryHistory monitorId={monitorId} orgId={orgId} isAuthed={isAuthed} isPublicFacing={isPublicFacing} />
+            </section>
+        </main>
     );
 };
 
