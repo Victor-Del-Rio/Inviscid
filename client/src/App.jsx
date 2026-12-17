@@ -10,6 +10,7 @@ import PrivateRoute from "./components/PrivateRoute";
 import Monitor from "./pages/Monitor";
 import Public from "./pages/Public";
 import Account from "./pages/Account";
+import QuickCheck from "./pages/QuickCheck";
 
 function App() {
   return (
@@ -34,6 +35,7 @@ function App() {
             path="/public/orgs/:orgId/monitors/:monitorId"
             element={<Monitor isPublicFacing={true} />}
           />
+          <Route path="/quickcheck" element={<QuickCheck />} />
           <Route path="/public" element={<Public />} />
         </Routes>
       </div>
